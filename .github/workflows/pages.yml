@@ -25,8 +25,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      # GitHub Pages lets browsers reuse files for 10 minutes, so a new page could run with an old
+      # cached app.js. Stamp this commit into every script/style address so each deploy's files load together.
+      - name: Stamp the version into script and style addresses
+        run: |
+          V="${GITHUB_SHA::8}"
+          cp -R web/studio _site && cd _site
+          perl -pi -e "s#(src=\"js/app\.js)\"#\$1?v=$V\"#; s#(href=\"theme-studio\.css)\"#\$1?v=$V\"#" index.html
+          perl -pi -e "s#(from [\"']\./[A-Za-z0-9_-]+\.js)([\"'])#\$1?v=$V\$2#g; s#(new URL\(\"\./worker\.js)\"#\$1?v=$V\"#g" js/*.js
+          grep -q "js/app.js?v=$V" index.html && grep -q "theme-studio.css?v=$V" index.html
+          ! grep -E "from [\"']\./[^\"'?]+[\"']" js/*.js   # fail if any local import was missed
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: web/studio
+          path: _site
       - id: deployment
         uses: actions/deploy-pages@v4
