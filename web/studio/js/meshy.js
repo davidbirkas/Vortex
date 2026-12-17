@@ -3,6 +3,9 @@
 // The key is kept in this browser's localStorage on this computer only.
 
 const API = "https://api.meshy.ai", KEY = "vortex-meshy-key";
+// Meshy's file server sends no CORS headers, so finished models are fetched through our relay
+// (relay/meshy-relay.js, a Cloudflare Worker). Empty = no relay: the page offers the link instead.
+const RELAY = "https://vortex-meshy-relay.davidbirkas.workers.dev/";
 export function getKey() { try { return localStorage.getItem(KEY) || ""; } catch { return ""; } }
 export function setKey(k) { localStorage.setItem(KEY, k.trim()); }
 export function forgetKey() { try { localStorage.removeItem(KEY); } catch {} }
@@ -39,11 +42,14 @@ export async function generate({ mode, prompt, imageDataUri }, onProgress = () =
       const url = t.output?.model_urls?.stl;
       if (!url) throw new Error("Meshy finished but gave no STL link.");
       onProgress("Downloading the model", 0.97);
-      try {
-        const r = await fetch(url);
-        if (!r.ok) throw new Error("HTTP " + r.status);
-        return { bytes: new Uint8Array(await r.arrayBuffer()), id };
-      } catch { return { url, id }; }
+      // directly first (in case Meshy ever allows it), then through the relay, else hand back the link
+      for (const src of [url, RELAY && `${RELAY}?url=${encodeURIComponent(url)}`].filter(Boolean)) {
+        try {
+          const r = await fetch(src);
+          if (r.ok) return { bytes: new Uint8Array(await r.arrayBuffer()), id };
+        } catch {}
+      }
+      return { url, id };
     }
     if (t.status === "FAILED" || t.status === "CANCELED") throw new Error(`Meshy task failed: ${t.task_error?.message || t.status}`);
     onProgress(t.status === "PENDING" ? "Waiting in Meshy's queue" : `Meshy is generating (${t.progress ?? 0}%)`, 0.05 + 0.9 * (t.progress || 0) / 100);

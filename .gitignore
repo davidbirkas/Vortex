@@ -6,6 +6,8 @@ node_modules/
 *.blend1
 # scratch output from tools/mesh_to_blade.sh, export_web_assets.sh and parity_check.mjs; the scripts recreate it
 build/
+# Wrangler (Cloudflare) local cache, from publishing relay/
+.wrangler/
 # personal Claude Code settings
 .claude/settings.local.json
 
