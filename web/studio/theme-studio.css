@@ -1,7 +1,7 @@
-/* TRIAL theme, loaded only with ?theme=f27 (see index.html). It restyles the Kit Box page after the
-   look of a Formlabs roadmap page: Inter, a light grey page, white panels with a thin grey line,
-   a dark slate bar, Formlabs blue for actions, a faint grid behind the title. Delete this file and
-   the one <script> line in index.html to drop it. */
+/* STUDIO look, the default (see the theme switch in index.html). It restyles the Kit Box page:
+   Inter, a light grey page, white panels with a thin grey line, a dark slate bar, blue for
+   actions and selections, orange only for the buttons inside cards, a faint grid behind the title.
+   Choosing "Kit Box" in the header (or ?theme=kitbox) turns this file off. */
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap");
 
 :root{
@@ -140,3 +140,9 @@ label:has(>.vh:focus-visible):hover .filebtn{outline:none}   /* hover shows oran
 header.top .titles{gap:6px}
 .tagline{margin:0;padding:0;background:none;box-shadow:none;transform:none;color:var(--muted);font-weight:500;font-size:18px}
 @media(max-width:600px){.logo{width:64px;height:64px}.tagline{font-size:15px}}
+
+/* look switch: a small segmented control, the chosen look in blue */
+.themesel{border:1px solid var(--line);border-radius:8px;background:#fff;box-shadow:none;padding:2px}
+.themesel span{font:500 13px var(--body);color:var(--muted);border-radius:6px;padding:4px 10px}
+.themesel input:checked+span{background:var(--blue);color:#fff}
+.themesel label:hover input:not(:checked)+span{background:#f4f6f9;color:var(--ink)}

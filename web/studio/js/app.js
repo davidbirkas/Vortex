@@ -526,3 +526,15 @@ fetch("assets/materials.json").then((r) => r.json()).then((c) => { setCatalog(c)
 fetch("assets/font/LiberationSans-Bold.ttf").then((r) => r.arrayBuffer()).then((b) => { state.font = opentype.parse(b); }).catch(() => {});
 (async () => { try { state.downloads = window.claude?.use ? await window.claude.use("downloads") : null; } catch { state.downloads = null; } })();
 setupPreform().catch(() => {});
+
+// Look switch in the header: Studio (theme-studio.css on) or Kit Box (off). Remembered in this browser.
+for (const r of document.querySelectorAll('input[name="theme"]')) {
+  r.checked = r.value === document.documentElement.dataset.theme;
+  r.onchange = () => {
+    document.documentElement.dataset.theme = r.value;
+    $("#themeCss").disabled = r.value === "kitbox";
+    try { localStorage.setItem("vortex-theme", r.value); } catch {}
+    const u = new URL(location.href);   // drop ?theme= so a reload keeps this choice
+    if (u.searchParams.has("theme")) { u.searchParams.delete("theme"); history.replaceState(null, "", u); }
+  };
+}
