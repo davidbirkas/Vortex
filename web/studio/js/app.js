@@ -456,7 +456,7 @@ function genProgress(f, what) {
 }
 let originalUrl = null;   // blob: link to the model exactly as Meshy made it
 $("#generate").onclick = async () => {
-  const mode = document.querySelector("input[name=mmode]:checked").value, st = $("#mstatus"), link = $("#mlink");
+  const mode = document.querySelector("input[name=mmode]:checked").value, st = $("#mstatus"), link = $("#mlink"), dl = $("#mdl");
   link.hidden = true;
   if (!meshy.getKey()) { st.textContent = "Save your Meshy API key first."; $("#mkey").focus(); return; }
   let prompt = $("#prompt").value.trim(), imageDataUri = null;
@@ -465,7 +465,7 @@ $("#generate").onclick = async () => {
     const f = $("#mimage").files[0]; if (!f) { st.textContent = "Choose an image first."; return; }
     imageDataUri = await new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(f); });
   }
-  $("#generate").disabled = true; st.textContent = ""; genProgress(0, "Sending the request to Meshy");
+  $("#generate").disabled = true; st.textContent = ""; dl.hidden = true; genProgress(0, "Sending the request to Meshy");
   try {
     const r = await meshy.generate({ mode, prompt, imageDataUri }, (m, f) => genProgress(f, m));
     const name = `${(mode === "text" ? $("#prompt").value : "image").trim().slice(0, 30) || "meshy"}.stl`;
@@ -473,13 +473,11 @@ $("#generate").onclick = async () => {
     if (r.bytes) {
       genProgress(1, "Loading the model");
       originalUrl = URL.createObjectURL(new Blob([r.bytes], { type: "model/stl" }));
-      Object.assign(link, { href: originalUrl, download: name, textContent: "Download the original model (STL)", hidden: false });
-      st.textContent = "Done.";
       await loadArt(r.bytes, name, "meshy");
+      Object.assign(dl, { href: originalUrl, download: name, hidden: false });   // over the preview tile
     } else {
       originalUrl = null;
       st.textContent = "Meshy's file server doesn't let this page download the model. Download it with the link, then drop it on the upload box.";
-      link.removeAttribute("download");
       Object.assign(link, { href: r.url, textContent: "Download the STL from Meshy", hidden: false });
     }
   } catch (e) { st.textContent = e.message; } finally { $("#generate").disabled = false; genProgress(null); }
