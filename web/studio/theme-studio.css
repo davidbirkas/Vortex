@@ -146,3 +146,11 @@ header.top .titles{gap:6px}
 .themesel span{font:500 13px var(--body);color:var(--muted);border-radius:6px;padding:4px 10px}
 .themesel input:checked+span{background:var(--blue);color:#fff}
 .themesel label:hover input:not(:checked)+span{background:#f4f6f9;color:var(--ink)}
+
+/* Meshy progress ring over the preview tile: blue like the rest of the UI */
+.srcprev .gen{background:#fffffff2;border-radius:8px}
+.srcprev:disabled .gen{border:1px dashed #c5ccd5}
+.gen .track{stroke:#e4e8ee}
+.gen .arc{stroke:var(--blue)}
+.gen .ring::after{border-top-color:var(--blue)}
+.gen .pct{font-weight:600;font-size:22px}

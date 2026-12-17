@@ -66,7 +66,7 @@ export async function generate({ mode, prompt, imageDataUri }, onProgress = () =
       return { url, id };
     }
     if (t.status === "FAILED" || t.status === "CANCELED") throw new Error(`Meshy task failed: ${t.task_error?.message || t.status}`);
-    onProgress(t.status === "PENDING" ? "Waiting in Meshy's queue" : `Meshy is generating (${t.progress ?? 0}%)`, 0.05 + 0.9 * (t.progress || 0) / 100);
+    onProgress(t.status === "PENDING" ? "Waiting in Meshy's queue" : "Meshy is generating the model", 0.05 + 0.9 * (t.progress || 0) / 100);
   }
   throw new Error("Meshy took longer than 30 minutes; check the task on meshy.ai.");
 }
