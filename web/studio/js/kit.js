@@ -38,7 +38,7 @@ export const LAUNCHER = [
   { id: "rack", label: "Ripcord", mass: 16.68, qty: 1 },
 ];
 
-// Recommended material per part group (README §2, "Parts"), and per printer which of its materials
+// Recommended material per part group (docs/technical-reference.md §2, "Parts"), and per printer which of its materials
 // each group gets. Groups that land on the same material share one selector and one PreForm build.
 //   t2000:     geometric blades (Striker, Halo, Fang), launcher body, lid and prong plate
 //   rigid10k:  weight rings
