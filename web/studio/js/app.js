@@ -70,8 +70,8 @@ function syncSwitch() {
 function show(v = view) {
   view = v;
   syncSwitch();
-  if (view === "art" && state.art) { viewer.show([{ soup: state.art.preview, color: COLORS.art }], { view: "iso" }); $("#vtag").textContent = `Original: ${state.art.triangles.toLocaleString()} triangles`; }
-  else if (view === "blade" && state.blade?.soup) { viewer.show([{ soup: state.blade.soup, color: COLORS.blade }], { view: "iso" }); $("#vtag").textContent = `Blade: ${state.blade.label}`; }
+  if (view === "art" && state.art) { viewer.show([{ soup: state.art.preview, color: COLORS.art }], { view: "iso" }); $("#vtag").hidden = true; }
+  else if (view === "blade" && state.blade?.soup) { viewer.show([{ soup: state.blade.soup, color: COLORS.blade }], { view: "iso" }); $("#vtag").hidden = true; }   // no name label over the model
 }
 $("#viewSwitch").onchange = (e) => show(e.target.checked ? "blade" : "art");
 
@@ -93,8 +93,10 @@ const guessText = (g) => (g.confident
   ? `The art seems to face ${g.up.toUpperCase()}: the other side is flat. Check the preview.`
   : `Not sure which side is the art; ${g.up.toUpperCase()} is a guess. Check the preview and change it if the back is up.`)
   + (g.axis !== "z" ? " The model stands on its edge; it will be laid flat." : "");
-const readOpts = () => ({ name: $("#bname").value, up: $("#up").value, rot: $("#rot").value, mirror: $("#mirror").checked });
-function writeOpts(o) { $("#bname").value = o.name; $("#up").value = o.up; $("#rot").value = o.rot; $("#rotv").textContent = o.rot + "°"; $("#mirror").checked = o.mirror; }
+// The name engraved under the blade comes from the file name or Meshy description (nameFrom); there's no field for it.
+let engraveName = "";
+const readOpts = () => ({ name: engraveName, up: $("#up").value, rot: $("#rot").value, mirror: $("#mirror").checked });
+function writeOpts(o) { engraveName = o.name; $("#up").value = o.up; $("#rot").value = o.rot; $("#rotv").textContent = o.rot + "°"; $("#mirror").checked = o.mirror; }
 function saveCurrent() { const m = current(); if (m) { m.opts = readOpts(); if (!m.converting) m.status = $("#cstatus").textContent; } }
 const failNote = (msg) => el("div", { className: "note bad", textContent: "Conversion failed: " + msg +
   (/closed solid/.test(msg) ? ". The model has holes or loose surfaces. Download it from Meshy again as STL, or remesh it in Meshy first." : "") });
@@ -197,7 +199,7 @@ async function loadPreset(p, { navigate = true } = {}) {
   if (navigate) go("blade", { keepScroll: true });
   markPreset(p.id); renderSources();
   $("#convertPanel").hidden = true; $("#result").hidden = false;
-  $("#vtag").textContent = "Loading…";
+  Object.assign($("#vtag"), { textContent: "Loading…", hidden: false });
   state.blade = null; busy = "loading"; updateNext(); syncSwitch();
   const bytes = await fetchMesh(`assets/presets/blade_${p.id}.stl`);
   if (tok !== loadTok) return;   // something else was picked meanwhile
