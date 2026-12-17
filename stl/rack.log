@@ -1,0 +1,14 @@
+Fontconfig warning: "/Applications/OpenSCAD-2021.01.app/Contents/Resources/fonts/fonts.conf", line 84: unknown element "blank"
+Geometries in cache: 85
+Geometry cache size in bytes: 397440
+CGAL Polyhedrons in cache: 5
+CGAL cache size in bytes: 10720784
+Total rendering time: 0:01:27.007
+   Top level object is a 3D object:
+   Simple:        yes
+   Vertices:     2208
+   Halfedges:    7632
+   Edges:        3816
+   Halffacets:   3222
+   Facets:       1611
+   Volumes:         2

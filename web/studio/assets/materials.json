@@ -1,0 +1,1337 @@
+{
+ "source": "PreForm list-materials",
+ "printers": {
+  "FORM-4-0": [
+   {
+    "name": "Alumina 4N V1",
+    "code": "FLAL4N01",
+    "layers": [
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "BEGO\u2122 TriniQ\u00ae A2 V1",
+    "code": "BGTQA201",
+    "layers": [
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "BEGO\u2122 TriniQ\u00ae A3 V1",
+    "code": "BGTQA301",
+    "layers": [
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "BEGO\u2122 TriniQ\u00ae B1 V1",
+    "code": "BGTQB101",
+    "layers": [
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "BioMed Amber V1",
+    "code": "FLBMAM01",
+    "layers": [
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "BioMed Black V1",
+    "code": "FLBMBL01",
+    "layers": [
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "BioMed Clear V1",
+    "code": "FLBMCL01",
+    "layers": [
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "BioMed Durable V1.1",
+    "code": "FLBMDU11",
+    "layers": [
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "BioMed Flex 50A V1",
+    "code": "FLBMEL01",
+    "layers": [
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "BioMed Flex 80A V1",
+    "code": "FLBMFL01",
+    "layers": [
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "BioMed White V1",
+    "code": "FLBMWH01",
+    "layers": [
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Black V5",
+    "code": "FLGPBK05",
+    "layers": [
+     {
+      "layer": 0.025,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.05,
+      "setting": "SUPPORTSV1_LEGACY"
+     },
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Castable Wax V1",
+    "code": "FLCWPU01",
+    "layers": [
+     {
+      "layer": 0.025,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Clear V5",
+    "code": "FLGPCL05",
+    "layers": [
+     {
+      "layer": 0.025,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Clear Cast V1",
+    "code": "FLCCCL01",
+    "layers": [
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Color Kit V1",
+    "code": "FLGPCB01",
+    "layers": [
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Custom Tray V1",
+    "code": "FLCTBL01",
+    "layers": [
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Denture Base DP V2",
+    "code": "FLDBDP02",
+    "layers": [
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Denture Base LP V2",
+    "code": "FLDBLP02",
+    "layers": [
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Denture Base OP V2",
+    "code": "FLDBOP02",
+    "layers": [
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Denture Base RP V1",
+    "code": "FLDBRP01",
+    "layers": [
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Durable V2.1",
+    "code": "FLDUCL21",
+    "layers": [
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "ESD V1",
+    "code": "FLESDS01",
+    "layers": [
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Fast Model V1",
+    "code": "FLFMGR01",
+    "layers": [
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.16,
+      "setting": "F4_FAST_ARCHES"
+     },
+     {
+      "layer": 0.2,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Flame Retardant V1",
+    "code": "FLFRGR01",
+    "layers": [
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Flexible 50A V2",
+    "code": "FLELCL02",
+    "layers": [
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Flexible 80A V2",
+    "code": "FLFL8002",
+    "layers": [
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Grey V5",
+    "code": "FLGPGR05",
+    "layers": [
+     {
+      "layer": 0.025,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "High Temp V2",
+    "code": "FLHTAM02",
+    "layers": [
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "IBT Flex V1",
+    "code": "FLIBFL01",
+    "layers": [
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "LT Clear V2",
+    "code": "FLDLCL02",
+    "layers": [
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "LT Comfort V1.1",
+    "code": "FLDLCO11",
+    "layers": [
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Precision Model V1",
+    "code": "FLPMBE01",
+    "layers": [
+     {
+      "layer": 0.025,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Premium Teeth A2 V1",
+    "code": "FLPTA201",
+    "layers": [
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Premium Teeth A3 V1",
+    "code": "FLPTA301",
+    "layers": [
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Premium Teeth B1 V1",
+    "code": "FLPTB101",
+    "layers": [
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Premium Teeth Bleach V1",
+    "code": "FLPTBL01",
+    "layers": [
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Rigid 10K V1.1",
+    "code": "FLRG1011",
+    "layers": [
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Rigid 4000 V1",
+    "code": "FLRGWH01",
+    "layers": [
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Silicone 40A V1",
+    "code": "FLSI4001",
+    "layers": [
+     {
+      "layer": 0.1,
+      "setting": "f4silicone"
+     }
+    ]
+   },
+   {
+    "name": "Surgical Guide V1",
+    "code": "FLSGAM01",
+    "layers": [
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Tough 1000 V1",
+    "code": "FLTO1001",
+    "layers": [
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.1,
+      "setting": "SUPPORTSV1"
+     }
+    ]
+   },
+   {
+    "name": "Tough 1500 V2",
+    "code": "FLTO1502",
+    "layers": [
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Tough 2000 V2",
+    "code": "FLTO2002",
+    "layers": [
+     {
+      "layer": 0.05,
+      "setting": "SUPPORTSV1"
+     },
+     {
+      "layer": 0.1,
+      "setting": "SUPPORTSV1"
+     }
+    ]
+   },
+   {
+    "name": "True Cast V1",
+    "code": "FLTCLV01",
+    "layers": [
+     {
+      "layer": 0.025,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "White V5",
+    "code": "FLGPWH05",
+    "layers": [
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   }
+  ],
+  "FRML-4-0": [
+   {
+    "name": "BioMed Amber V1",
+    "code": "FLBMAM01",
+    "layers": [
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "BioMed Black V1",
+    "code": "FLBMBL01",
+    "layers": [
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "BioMed Clear V1",
+    "code": "FLBMCL01",
+    "layers": [
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "BioMed Durable V1.1",
+    "code": "FLBMDU11",
+    "layers": [
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "BioMed Flex 50A V1",
+    "code": "FLBMEL01",
+    "layers": [
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "BioMed Flex 80A V1",
+    "code": "FLBMFL01",
+    "layers": [
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "BioMed White V1",
+    "code": "FLBMWH01",
+    "layers": [
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Black V5",
+    "code": "FLGPBK05",
+    "layers": [
+     {
+      "layer": 0.025,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Castable Wax V1",
+    "code": "FLCWPU01",
+    "layers": [
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Clear V5",
+    "code": "FLGPCL05",
+    "layers": [
+     {
+      "layer": 0.025,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Clear Cast V1",
+    "code": "FLCCCL01",
+    "layers": [
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Color Kit V1",
+    "code": "FLGPCB01",
+    "layers": [
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Custom Tray V1",
+    "code": "FLCTBL01",
+    "layers": [
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Denture Base DP V2",
+    "code": "FLDBDP02",
+    "layers": [
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Denture Base LP V2",
+    "code": "FLDBLP02",
+    "layers": [
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Denture Base OP V2",
+    "code": "FLDBOP02",
+    "layers": [
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Durable V2.1",
+    "code": "FLDUCL21",
+    "layers": [
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "ESD V1",
+    "code": "FLESDS01",
+    "layers": [
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Fast Model V1",
+    "code": "FLFMGR01",
+    "layers": [
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.16,
+      "setting": "F4_FAST_ARCHES"
+     },
+     {
+      "layer": 0.2,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Flame Retardant V1",
+    "code": "FLFRGR01",
+    "layers": [
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Flexible 50A V2",
+    "code": "FLELCL02",
+    "layers": [
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Flexible 80A V2",
+    "code": "FLFL8002",
+    "layers": [
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Grey V5",
+    "code": "FLGPGR05",
+    "layers": [
+     {
+      "layer": 0.025,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.15,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "High Temp V2",
+    "code": "FLHTAM02",
+    "layers": [
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "IBT Flex 80A V1",
+    "code": "FLIBFL01",
+    "layers": [
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "LT Clear V2",
+    "code": "FLDLCL02",
+    "layers": [
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "LT Comfort V1.1",
+    "code": "FLDLCO11",
+    "layers": [
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Precision Model V1",
+    "code": "FLPMBE01",
+    "layers": [
+     {
+      "layer": 0.025,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Premium Teeth A2 V1",
+    "code": "FLPTA201",
+    "layers": [
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Premium Teeth A3 V1",
+    "code": "FLPTA301",
+    "layers": [
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Premium Teeth B1 V1",
+    "code": "FLPTB101",
+    "layers": [
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Premium Teeth BL V1",
+    "code": "FLPTBL01",
+    "layers": [
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Rigid 10K V1.1",
+    "code": "FLRG1011",
+    "layers": [
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Rigid 4000 V1",
+    "code": "FLRGWH01",
+    "layers": [
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Surgical Guide V1",
+    "code": "FLSGAM01",
+    "layers": [
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Tough 1000 V1",
+    "code": "FLTO1001",
+    "layers": [
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.1,
+      "setting": "SUPPORTSV1"
+     }
+    ]
+   },
+   {
+    "name": "Tough 1500 V2",
+    "code": "FLTO1502",
+    "layers": [
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Tough 2000 V2",
+    "code": "FLTO2002",
+    "layers": [
+     {
+      "layer": 0.05,
+      "setting": "SUPPORTSV1"
+     },
+     {
+      "layer": 0.1,
+      "setting": "SUPPORTSV1"
+     }
+    ]
+   },
+   {
+    "name": "White V5",
+    "code": "FLGPWH05",
+    "layers": [
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   }
+  ],
+  "CLRK-1-2": [
+   {
+    "name": "Alpha Black V1",
+    "code": "FLAPBK01",
+    "layers": [
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Alpha Clear V1",
+    "code": "FLAPCL01",
+    "layers": [
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Alpha Fast V1",
+    "code": "FLAPFA01",
+    "layers": [
+     {
+      "layer": 0.15,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.25,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Alpha Grey V1",
+    "code": "FLAPGR01",
+    "layers": [
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Alpha Model V1",
+    "code": "FLAPMD01",
+    "layers": [
+     {
+      "layer": 0.03,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Alpha White V1",
+    "code": "FLAPWH01",
+    "layers": [
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Flexible 80A V2",
+    "code": "FLFL8002",
+    "layers": [
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Open Material V1",
+    "code": "FLOPEN01",
+    "layers": [
+     {
+      "layer": 0.03,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     },
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Tough 1500 V2",
+    "code": "FLST1502",
+    "layers": [
+     {
+      "layer": 0.1,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "True Cast V1",
+    "code": "FLTCLV01",
+    "layers": [
+     {
+      "layer": 0.05,
+      "setting": "DEFAULT"
+     }
+    ]
+   }
+  ],
+  "FS30-1-0": [
+   {
+    "name": "Nylon 11 V1",
+    "code": "FLP11B01",
+    "layers": [
+     {
+      "layer": 0.11,
+      "setting": "DEFAULT_V2"
+     }
+    ]
+   },
+   {
+    "name": "Nylon 11 CF V1",
+    "code": "FLP11C01",
+    "layers": [
+     {
+      "layer": 0.11,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Nylon 11 Pro V1",
+    "code": "FLP11P01",
+    "layers": [
+     {
+      "layer": 0.11,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "Nylon 12 V1",
+    "code": "FLP12G01",
+    "layers": [
+     {
+      "layer": 0.11,
+      "setting": "DEFAULT_V5"
+     }
+    ]
+   },
+   {
+    "name": "Nylon 12 GF V1",
+    "code": "FLP12B01",
+    "layers": [
+     {
+      "layer": 0.11,
+      "setting": "DEFAULT_V2"
+     }
+    ]
+   },
+   {
+    "name": "Nylon 12 Tough V1",
+    "code": "FLP12T01",
+    "layers": [
+     {
+      "layer": 0.11,
+      "setting": "DEFAULT_V2"
+     }
+    ]
+   },
+   {
+    "name": "Nylon 12 White V1",
+    "code": "FLP12W01",
+    "layers": [
+     {
+      "layer": 0.11,
+      "setting": "DEFAULT_V1"
+     }
+    ]
+   },
+   {
+    "name": "Polypropylene V1",
+    "code": "FLPLPG01",
+    "layers": [
+     {
+      "layer": 0.11,
+      "setting": "DEFAULT"
+     }
+    ]
+   },
+   {
+    "name": "TPU 90A V1",
+    "code": "FLTP9G01",
+    "layers": [
+     {
+      "layer": 0.11,
+      "setting": "DEFAULT_V2"
+     }
+    ]
+   }
+  ],
+  "FUSX-1-0": [
+   {
+    "name": "Nylon 12 V1",
+    "code": "FLP12G01",
+    "layers": [
+     {
+      "layer": 0.11,
+      "setting": "DEFAULT"
+     }
+    ]
+   }
+  ]
+ }
+}

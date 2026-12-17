@@ -1,0 +1,464 @@
+<title>VORTEX Assembly Guide</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: a workbench manual. One column of numbered steps; on wide screens each
+   step is picture-left / instructions-right. Green = your motion, orange = sand. */
+:root {
+  --bg: #f3f5f8;
+  --surface: #ffffff;
+  --plate: #f8f8f8;          /* matches the render background */
+  --fg: #1b2430;
+  --muted: #5a6676;
+  --line: #d9dee6;
+  --accent: #15803d;         /* motion arrows in the pictures */
+  --accent-soft: #e3f3e8;
+  --sand: #e8620c;           /* sanding decals in the pictures */
+  --sand-soft: #fdebdc;
+  --warn: #b42318;
+  --warn-soft: #fbe7e5;
+  --display: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11161d; --surface: #18202a; --plate: #f8f8f8; --fg: #e6ebf2; --muted: #9aa6b6;
+    --line: #2a3542; --accent: #4ade80; --accent-soft: #14301f; --sand: #fb923c; --sand-soft: #3a2414;
+    --warn: #f87171; --warn-soft: #3b1a1a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11161d; --surface: #18202a; --plate: #f8f8f8; --fg: #e6ebf2; --muted: #9aa6b6;
+  --line: #2a3542; --accent: #4ade80; --accent-soft: #14301f; --sand: #fb923c; --sand-soft: #3a2414;
+  --warn: #f87171; --warn-soft: #3b1a1a; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font: 400 16px/1.6 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 64px;
+}
+.wrap { max-width: 1080px; margin: 0 auto; display: grid; gap: 56px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 700; line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.4rem, 6vw, 3.6rem); letter-spacing: 0.01em; }
+h2 { font-size: 2rem; }
+h3 { font-size: 1.45rem; font-weight: 600; }
+p { margin: 0; max-width: 65ch; }
+code, .mono { font-family: var(--mono); font-size: 0.88em; }
+a { color: var(--accent); }
+
+header { padding-top: 48px; display: grid; gap: 18px; }
+.eyebrow { font: 500 0.8rem/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 1.12rem; color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 10px 22px; font-size: 0.95rem; }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.swatch { width: 26px; height: 10px; border-radius: 5px; display: inline-block; }
+.sw-green { background: var(--accent); } .sw-orange { background: var(--sand); }
+nav.toc { display: flex; flex-wrap: wrap; gap: 8px; }
+nav.toc a {
+  text-decoration: none; color: var(--fg); border: 1px solid var(--line); background: var(--surface);
+  padding: 6px 12px; border-radius: 999px; font-size: 0.92rem;
+}
+nav.toc a:hover, nav.toc a:focus-visible { border-color: var(--accent); outline: none; }
+
+section { display: grid; gap: 24px; scroll-margin-top: 16px; }
+.section-head { display: grid; gap: 8px; border-top: 3px solid var(--fg); padding-top: 14px; }
+.section-head .eyebrow { color: var(--accent); }
+
+.step {
+  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 28px; align-items: start;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px;
+}
+.step.text-only { grid-template-columns: minmax(0, 1fr); }
+figure { margin: 0; background: var(--plate); border-radius: 6px; overflow: hidden; }
+figure img { display: block; width: 100%; height: auto; max-width: 100%; aspect-ratio: 4 / 3; object-fit: contain; }
+figure.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--line); }
+figure.pair img { background: var(--plate); }
+.step-body { display: grid; gap: 12px; min-width: 0; align-content: start; }
+.step-num { font: 700 0.85rem/1 var(--mono); letter-spacing: 0.08em; color: var(--muted); }
+.step-body ul, .step-body ol { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+.check {
+  display: flex; gap: 10px; align-items: flex-start; background: var(--accent-soft);
+  border-radius: 8px; padding: 10px 12px; font-size: 0.95rem;
+}
+.check b { color: var(--accent); font-family: var(--mono); font-size: 0.8rem; letter-spacing: 0.06em; padding-top: 3px; }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; font-size: 0.95rem; }
+.note b { color: var(--warn); }
+.sandnote { background: var(--sand-soft); border-radius: 8px; padding: 10px 12px; font-size: 0.95rem; }
+.done {
+  justify-self: start; display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+  font-size: 0.92rem; color: var(--muted); user-select: none;
+}
+.done input { width: 18px; height: 18px; accent-color: var(--accent); }
+.step.is-done { border-color: var(--accent); }
+.step.is-done .step-num::after { content: "  ✓ done"; color: var(--accent); }
+
+.kit { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; align-content: start; }
+.card ul { margin: 0; padding-left: 1.1em; display: grid; gap: 5px; }
+.spec { color: var(--muted); font-family: var(--mono); font-size: 0.82rem; }
+
+.table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 0.95rem; }
+th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+tr:last-child td { border-bottom: 0; }
+td:first-child { font-weight: 600; width: 34%; }
+
+.progress { font-family: var(--mono); font-size: 0.85rem; color: var(--muted); }
+footer { color: var(--muted); font-size: 0.9rem; border-top: 1px solid var(--line); padding-top: 16px; }
+
+@media (max-width: 760px) {
+  .step { grid-template-columns: minmax(0, 1fr); padding: 14px; gap: 16px; }
+  figure.pair { grid-template-columns: 1fr; }
+  h2 { font-size: 1.7rem; }
+}
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">VORTEX modular battle top · build sheet</span>
+    <h1>VORTEX Assembly Guide</h1>
+    <p class="lede">From cured prints to the first launch: one top (core, blade, weight ring, tip) and the ripcord launcher. Allow about 30 minutes, most of it for sanding and tapping threads.</p>
+    <div class="legend">
+      <span><i class="swatch sw-green"></i>Green arrow: move or turn the part this way</span>
+      <span><i class="swatch sw-orange"></i>Orange face: sand the support marks flat</span>
+    </div>
+    <nav class="toc" aria-label="Sections">
+      <a href="#kit">Kit</a><a href="#prep">1 Prepare</a><a href="#top">2 Top</a>
+      <a href="#launcher">3 Launcher</a><a href="#launch">4 Launch</a><a href="#swap">5 Swap parts</a><a href="#trouble">6 Problems</a>
+    </nav>
+    <span class="progress" id="progress"></span>
+  </header>
+
+  <!-- ===================================================== KIT -->
+  <section id="kit">
+    <div class="section-head"><span class="eyebrow">Before you start</span><h2>Check the kit</h2></div>
+    <div class="kit">
+      <div class="card">
+        <figure><img src="img/kit_top.png" alt="Top parts in a row: core, striker blade, weight ring, M20 washer, flat tip" loading="lazy"></figure>
+        <h3>Top</h3>
+        <ul>
+          <li>Core</li>
+          <li>Blade: Striker, Bastion, Halo or Fang</li>
+          <li>Weight ring: Round or Wing</li>
+          <li>Tip: Flat, Needle, Ball-point, Dome, Orbit or Rubber</li>
+          <li>M20 flat washer <span class="spec">DIN 125-A, 21 × 37 × 3 mm, about 17 g</span></li>
+        </ul>
+      </div>
+      <div class="card">
+        <figure><img src="img/kit_launcher.png" alt="Launcher parts: body with grip, ripcord, gear, prong plate, lid and five screws" loading="lazy"></figure>
+        <h3>Launcher</h3>
+        <ul>
+          <li>Body with grip, lid</li>
+          <li>Gear (pinion) and prong plate</li>
+          <li>Ripcord</li>
+          <li>4 × M3 × 12 countersunk <span class="spec">ISO 10642, lid</span></li>
+          <li>1 × M3 × 10 countersunk <span class="spec">ISO 10642, gear</span></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Tools</h3>
+        <ul>
+          <li>Flush cutters</li>
+          <li>400–600 grit sandpaper on a flat block</li>
+          <li>M3 tap and tap handle</li>
+          <li>2 mm hex key (M3 countersunk screws)</li>
+          <li>Ball-point tip only: 4 mm steel ball, a small vise with soft jaws, and a 16–17 mm socket or any tube 14–22 mm across</li>
+          <li>Rubber tip only: a Flexible 80A rubber pad</li>
+          <li>Safety glasses for launching</li>
+        </ul>
+        <p class="spec">Wash and post-cure every part with the resin's standard settings before you start. The fits assume fully cured parts.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================== PREP -->
+  <section id="prep">
+    <div class="section-head"><span class="eyebrow">Section 1</span><h2>Prepare the prints</h2></div>
+
+    <article class="step" data-step="prep-1">
+      <figure><img src="img/prep_top.png" alt="Core cap face, blade underside and ring underside shown in orange" loading="lazy"></figure>
+      <div class="step-body">
+        <span class="step-num">1.1</span>
+        <h3>Remove supports and sand the support faces</h3>
+        <p>Clip the supports close with flush cutters. Then sand the remaining marks flat on the orange faces, keeping the sandpaper on a flat block:</p>
+        <ul>
+          <li>Core: the top face of the cap</li>
+          <li>Blade and ring: the underside (the side with the engraved name)</li>
+        </ul>
+        <div class="sandnote">These faces press against the next part in the stack. A raised mark here tilts the top and makes it wobble.</div>
+        <label class="done"><input type="checkbox" id="done-prep-1"> Done</label>
+      </div>
+    </article>
+
+    <article class="step" data-step="prep-2">
+      <figure><img src="img/prep_body.png" alt="Launcher body upside down with its bottom face shown in orange" loading="lazy"></figure>
+      <div class="step-body">
+        <span class="step-num">1.2</span>
+        <h3>Sand the bottom of the launcher body</h3>
+        <p>The prong plate spins only 0.3 mm below this face, so any mark left here rubs on it. Sand it flat, then do the same on the underside of the lid.</p>
+        <p>Next, check the fit surfaces for stray support marks. Scrape off anything you find with a blade, but don't sand these surfaces:</p>
+        <ul>
+          <li>The three keys on the core's hub, and the matching slots in the blade and ring</li>
+          <li>The inside of the hub, where the tip locks in</li>
+          <li>The tip's plug, its three fingers and their tabs</li>
+          <li>Gear teeth, ripcord teeth and the ripcord channel</li>
+        </ul>
+        <label class="done"><input type="checkbox" id="done-prep-2"> Done</label>
+      </div>
+    </article>
+
+    <article class="step" data-step="prep-3">
+      <figure><img src="img/l1_tap.png" alt="Green arrows point into the four screw holes on top of the body and into the hex end of the gear" loading="lazy"></figure>
+      <div class="step-body">
+        <span class="step-num">1.3</span>
+        <h3>Tap the M3 threads</h3>
+        <p>Tap 5 holes with the M3 tap, keeping it straight and backing it off every turn to clear chips:</p>
+        <ul>
+          <li>The 4 holes in the top of the body, about 10 mm deep, for the lid screws</li>
+          <li>The hole in the hex end of the gear, about 8 mm deep</li>
+        </ul>
+        <div class="note"><b>Tough 1500 is soft.</b> Self-cutting screws strip it easily. Tapped threads hold much better.</div>
+        <label class="done"><input type="checkbox" id="done-prep-3"> Done</label>
+      </div>
+    </article>
+  </section>
+
+  <!-- ===================================================== TOP -->
+  <section id="top">
+    <div class="section-head"><span class="eyebrow">Section 2</span><h2>Build the top</h2>
+      <p>You build the stack upside down on the table, so that gravity keeps the washer in place, then flip it once to fit the tip.</p></div>
+
+    <article class="step" data-step="top-1">
+      <figure><img src="img/t1_washer.png" alt="Washer above the weight ring with arrows pointing down into the ring's pocket" loading="lazy"></figure>
+      <div class="step-body">
+        <span class="step-num">2.1</span>
+        <h3>Washer into the ring</h3>
+        <p>Lay the ring on the table with its engraved name facing down, so the wide pocket faces up. Drop the M20 washer into the pocket. It should sit flat, just below the ring's top surface.</p>
+        <label class="done"><input type="checkbox" id="done-top-1"> Done</label>
+      </div>
+    </article>
+
+    <article class="step" data-step="top-2">
+      <figure><img src="img/t2_blade.png" alt="Blade above the ring and washer with arrows pointing down" loading="lazy"></figure>
+      <div class="step-body">
+        <span class="step-num">2.2</span>
+        <h3>Blade on the ring</h3>
+        <p>Set the blade on the ring with its engraved name facing down. Line up the three notches in the blade's center hole roughly with the three notches in the ring.</p>
+        <label class="done"><input type="checkbox" id="done-top-2"> Done</label>
+      </div>
+    </article>
+
+    <article class="step" data-step="top-3">
+      <figure><img src="img/t3_core.png" alt="Core above the blade and ring, hub pointing down, arrows pointing down" loading="lazy"></figure>
+      <div class="step-body">
+        <span class="step-num">2.3</span>
+        <h3>Core down through both</h3>
+        <p>Hold the core by its cap and push the hub down through the blade and the ring. Turn it slowly until the three keys drop into the notches, then press until the cap sits on the blade.</p>
+        <div class="check"><b>CHECK</b><span>The hub slides through by hand. If it binds, find the stray mark on a key or notch and scrape it off. Don't force it.</span></div>
+        <label class="done"><input type="checkbox" id="done-top-3"> Done</label>
+      </div>
+    </article>
+
+    <article class="step" data-step="top-4">
+      <figure><img src="img/t4_driver.png" alt="The stack turned over with the hub's open end facing up; the tip above it, plug pointing down" loading="lazy"></figure>
+      <div class="step-body">
+        <span class="step-num">2.4</span>
+        <h3>Flip the stack and insert the tip</h3>
+        <p>Pinch the cap and the ring together and turn the stack over, so the open end of the hub faces up.</p>
+        <p>Push the tip's plug into the hub. Turn it gently while pushing until the three tabs drop into the three slots. The plug goes 9 mm deep, and the tip's flange then sits flat on the ring.</p>
+        <label class="done"><input type="checkbox" id="done-top-4"> Done</label>
+      </div>
+    </article>
+
+    <article class="step" data-step="top-5">
+      <figure><img src="img/t5_twist.png" alt="Tip seated in the stack, with a green arrow curving counter-clockwise around it" loading="lazy"></figure>
+      <div class="step-body">
+        <span class="step-num">2.5</span>
+        <h3>Twist the tip to lock it</h3>
+        <p>Looking down at the tip, turn it <strong>counter-clockwise about 40°</strong> until you feel and hear a click. Viewed from the cap side, that is the same direction as the arrow engraved on the cap.</p>
+        <div class="check"><b>CHECK</b><span>The tip doesn't turn back without a firm twist, and the parts don't rattle up and down.</span></div>
+        <div class="note"><b>Why this direction:</b> in a hit, the blade slows down and the tip keeps going, which pushes the lock tighter.</div>
+        <label class="done"><input type="checkbox" id="done-top-5"> Done</label>
+      </div>
+    </article>
+
+    <article class="step" data-step="top-6">
+      <figure><img src="img/t6_done.png" alt="The finished top standing upright on its tip" loading="lazy"></figure>
+      <div class="step-body">
+        <span class="step-num">2.6</span>
+        <h3>Turn it upright</h3>
+        <p>With the striker blade, round ring, washer and flat tip, the top weighs about 46 g and is 50 mm across.</p>
+        <div class="check"><b>CHECK</b><span>Spin it by hand on the table. It should run smoothly without hopping. Hopping usually means a support mark is left on one of the faces from step 1.1.</span></div>
+        <label class="done"><input type="checkbox" id="done-top-6"> Done</label>
+      </div>
+    </article>
+
+    <article class="step" data-step="top-7">
+      <figure><img src="img/t7_tips.png" alt="Ball-point tip and rubber tip upside down on hex sockets, with the steel ball and the rubber pad above them" loading="lazy"></figure>
+      <div class="step-body">
+        <span class="step-num">2.7 · only for these tips</span>
+        <h3>Fit the steel ball or the rubber pad</h3>
+        <p><strong>Ball-point:</strong> rest the tip's flange on a 16–17 mm socket so the plug and its fingers hang free inside it. Never press on the fingers. Press the 4 mm ball into the pocket with a vise until it stops. About 1.4 mm of the ball sticks out.</p>
+        <p><strong>Rubber:</strong> push the Flexible 80A pad in with your thumb until its head snaps into the groove inside.</p>
+        <p>Do this before you fit the tip in step 2.4.</p>
+        <label class="done"><input type="checkbox" id="done-top-7"> Done</label>
+      </div>
+    </article>
+  </section>
+
+  <!-- ===================================================== LAUNCHER -->
+  <section id="launcher">
+    <div class="section-head"><span class="eyebrow">Section 3</span><h2>Build the launcher</h2></div>
+
+    <article class="step" data-step="l-1">
+      <figure><img src="img/l2_pinion.png" alt="Gear above the open launcher body, arrows pointing down into the round pocket" loading="lazy"></figure>
+      <div class="step-body">
+        <span class="step-num">3.1</span>
+        <h3>Gear into the body</h3>
+        <p>Hold the body upright with the open pocket facing you. Drop the gear in with its hex end down. The hex passes through the hole in the floor and sticks out of the bottom.</p>
+        <label class="done"><input type="checkbox" id="done-l-1"> Done</label>
+      </div>
+    </article>
+
+    <article class="step" data-step="l-2">
+      <figure><img src="img/l3_prongs.png" alt="Body upside down, prong plate and M3 screw above the hex end of the gear" loading="lazy"></figure>
+      <div class="step-body">
+        <span class="step-num">3.2</span>
+        <h3>Prong plate onto the gear</h3>
+        <p>Turn the body over, keeping a finger on the gear. Push the prong plate onto the hex with the hex socket facing down and the three prongs facing up. Drive the M3 × 10 countersunk screw through the center into the gear until the head sits flush. Hold the plate while you tighten it.</p>
+        <div class="check"><b>CHECK</b><span>Turn the plate by hand. The gear turns freely, with a little up-and-down play (about 0.4 mm).</span></div>
+        <label class="done"><input type="checkbox" id="done-l-2"> Done</label>
+      </div>
+    </article>
+
+    <article class="step" data-step="l-3">
+      <figure><img src="img/l4_lid.png" alt="Lid and four countersunk screws above the body, arrows pointing down" loading="lazy"></figure>
+      <div class="step-body">
+        <span class="step-num">3.3</span>
+        <h3>Close the lid</h3>
+        <p>Turn the body upright again. Put the lid on with the <span class="mono">PULL</span> text facing up, so the gear's top pin goes into the center hole. Fit the 4 × M3 × 12 screws and tighten them until snug. Overtightening squeezes the gear.</p>
+        <div class="check"><b>CHECK</b><span>The prong plate still spins freely. If it drags, back the screws off a little and check the lid underside for marks.</span></div>
+        <label class="done"><input type="checkbox" id="done-l-3"> Done</label>
+      </div>
+    </article>
+  </section>
+
+  <!-- ===================================================== LAUNCH -->
+  <section id="launch">
+    <div class="section-head"><span class="eyebrow">Section 4</span><h2>Launch</h2>
+      <p>Always load the ripcord first. Once it's in, it stops the gear from turning backwards while you hook the top on.</p></div>
+
+    <article class="step" data-step="p-1">
+      <figure><img src="img/p1_ripcord.png" alt="Ripcord partly inserted into the launcher, green arrow pointing toward the body" loading="lazy"></figure>
+      <div class="step-body">
+        <span class="step-num">4.1</span>
+        <h3>Load the ripcord</h3>
+        <p>Feed the ripcord's plain end into the channel on the side the lid's <span class="mono">PULL →</span> arrow points to. Keep the <span class="mono">PULL</span> text on its handle facing up and the teeth facing the launcher's grip. Push it in until the handle stops against the body.</p>
+        <label class="done"><input type="checkbox" id="done-p-1"> Done</label>
+      </div>
+    </article>
+
+    <article class="step" data-step="p-2">
+      <figure><img src="img/p2_hook.png" alt="Top held under the launcher with a green arrow showing a counter-clockwise twist" loading="lazy"></figure>
+      <div class="step-body">
+        <span class="step-num">4.2</span>
+        <h3>Hook the top on</h3>
+        <p>Hold the launcher upright. From below, line up the three prongs with the three windows in the core's cap and push the top up against the plate.</p>
+        <p>Twist the top <strong>the opposite way to the curved arrow on the lid</strong> (counter-clockwise seen from above), about 20°, until it stops. The prong feet are now under the cap's lip, and the top hangs on its own.</p>
+        <label class="done"><input type="checkbox" id="done-p-2"> Done</label>
+      </div>
+    </article>
+
+    <article class="step" data-step="p-3">
+      <figure><img src="img/p3_launch.png" alt="Loaded launcher with the top attached and a green arrow pointing straight away from the body along the ripcord" loading="lazy"></figure>
+      <div class="step-body">
+        <span class="step-num">4.3</span>
+        <h3>Pull</h3>
+        <p>Hold the launcher level, with the top 2–5 cm above the stadium floor. Pull the ripcord straight out along the channel in one fast, smooth stroke.</p>
+        <p>At the end of the pull the gear stops, the top keeps spinning, slides off the prongs and drops into the stadium. A 3–5 m/s pull gives roughly 4,800–8,000 rpm.</p>
+        <div class="note"><b>Smooth, not jerky.</b> A sharp yank can make the Tough 1500 gear skip a tooth. Plate 1 includes two spare gears.</div>
+        <div class="note"><b>Safety:</b> wear safety glasses, and launch only into a stadium with walls.</div>
+        <label class="done"><input type="checkbox" id="done-p-3"> Done</label>
+      </div>
+    </article>
+  </section>
+
+  <!-- ===================================================== SWAP -->
+  <section id="swap">
+    <div class="section-head"><span class="eyebrow">Section 5</span><h2>Swap parts and take apart</h2></div>
+    <article class="step" data-step="s-1">
+      <figure><img src="img/s1_remove.png" alt="Top upside down with a green arrow showing a clockwise twist of the tip" loading="lazy"></figure>
+      <div class="step-body">
+        <span class="step-num">5.1</span>
+        <h3>Take the tip off</h3>
+        <p>Turn the top upside down. Looking at the tip, turn it <strong>clockwise</strong>, firmly past the click, then pull it out. The ring and blade then lift off the core.</p>
+        <ul>
+          <li><strong>Washer:</strong> lift it out with a fingernail in the notch at the edge of the pocket.</li>
+          <li><strong>Steel ball:</strong> push it out from the inside of the plug with a 1.2 mm pin or a straightened paperclip through the small vent hole.</li>
+          <li><strong>Gear:</strong> remove the 4 lid screws, then the M3 × 10 screw in the prong plate.</li>
+        </ul>
+        <label class="done"><input type="checkbox" id="done-s-1"> Done</label>
+      </div>
+    </article>
+  </section>
+
+  <!-- ===================================================== TROUBLE -->
+  <section id="trouble">
+    <div class="section-head"><span class="eyebrow">Section 6</span><h2>If something doesn't fit</h2>
+      <p>Clearances live in <code>scad/vortex_std.scad</code>. After changing one, re-export with <code>./export.sh</code> and rebuild the print files with <code>python3 tools/make_forms.py --t1500</code>.</p></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Problem</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr><td>Blade or ring won't slide onto the hub</td><td>Scrape stray marks off the hub keys and the notches. If it's still tight, raise <code>FIT_SLIDE</code> from 0.15 to 0.20 and reprint the blade and ring.</td></tr>
+          <tr><td>Tip won't go into the hub</td><td>Turn it while pushing until the tabs find the slots. Check the tabs for support marks.</td></tr>
+          <tr><td>Tip is very hard to twist</td><td>Lower <code>DETENT_INTERF</code> from 0.25 to 0.20 and reprint the core.</td></tr>
+          <tr><td>Tip comes loose in battle</td><td>Raise <code>DETENT_INTERF</code> to 0.30–0.35 and reprint the core. Only the core carries the click bump.</td></tr>
+          <tr><td>Top falls off the launcher before the pull</td><td>Twist it further in step 4.2, until it stops. Check the prong feet for marks.</td></tr>
+          <tr><td>Gear clicks or skips during the pull</td><td>Pull more smoothly. If teeth are worn, fit a spare gear. A gear printed in Tough 2000 or Rigid 4000 is much stronger.</td></tr>
+          <tr><td>Ripcord is hard to push in</td><td>Make sure the teeth face the grip and the PULL text faces up. Check the channel for support marks.</td></tr>
+          <tr><td>Prong plate drags after closing the lid</td><td>Loosen the lid screws a quarter turn. Sand the body bottom and the lid underside flat.</td></tr>
+          <tr><td>Top wobbles or hops when spinning</td><td>Re-sand the faces in step 1.1 and check that the tip is fully locked.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    Pictures are rendered from the same CAD files the parts are printed from (<code>scad/guide_scenes.scad</code>). This is right-spin hardware: every "clockwise" here assumes <code>SPIN = 1</code>.
+  </footer>
+</div>
+
+<script>
+(function () {
+  var steps = Array.prototype.slice.call(document.querySelectorAll('.step[data-step]'));
+  var KEY = 'vortex-guide-done';
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { saved = {}; }
+  var progress = document.getElementById('progress');
+  function update() {
+    var n = 0;
+    steps.forEach(function (s) { if (s.classList.contains('is-done')) n++; });
+    progress.textContent = n + ' of ' + steps.length + ' steps done';
+  }
+  steps.forEach(function (s) {
+    var id = s.getAttribute('data-step');
+    var box = s.querySelector('input[type=checkbox]');
+    if (!box) return;
+    if (saved[id]) { box.checked = true; s.classList.add('is-done'); }
+    box.addEventListener('change', function () {
+      s.classList.toggle('is-done', box.checked);
+      saved[id] = box.checked;
+      try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+      update();
+    });
+  });
+  update();
+})();
+</script>

@@ -1,0 +1,37 @@
+case 0: clear
+case 1: clear
+case 2: clear
+case 3: clear
+case 4: clear
+case 5: clear
+case 6: clear (faces touch, zero volume)
+case 7: clear (faces touch, zero volume)
+case 8: clear (faces touch, zero volume)
+case 9: clear (faces touch, zero volume)
+case 10: clear (faces touch, zero volume)
+case 11: clear (faces touch, zero volume)
+case 12: clear (faces touch, zero volume)
+case 13: clear (faces touch, zero volume)
+case 14: clear (faces touch, zero volume)
+case 15: clear (faces touch, zero volume)
+case 16: clear (faces touch, zero volume)
+case 17: clear (faces touch, zero volume)
+case 18: clear (faces touch, zero volume)
+case 19: clear (faces touch, zero volume)
+case 20: clear (faces touch, zero volume)
+case 21: clear (faces touch, zero volume)
+case 22: clear (faces touch, zero volume)
+case 23: clear (faces touch, zero volume)
+case 24: clear (faces touch, zero volume)
+case 25: clear (faces touch, zero volume)
+case 26: clear
+case 27: clear
+case 28: clear
+case 29: clear
+case 30: clear (faces touch, zero volume)
+case 31: clear (faces touch, zero volume)
+case 32: clear
+case 33: clear (faces touch, zero volume)
+case 34: clear (faces touch, zero volume)
+case 35: clear
+case 36: clear (faces touch, zero volume)

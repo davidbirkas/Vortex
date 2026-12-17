@@ -1,0 +1,28 @@
+# --- Generated files and local tools ---
+.DS_Store
+__pycache__/
+*.pyc
+node_modules/
+*.blend1
+# scratch output from tools/mesh_to_blade.sh, export_web_assets.sh and parity_check.mjs; the scripts recreate it
+build/
+# personal Claude Code settings
+.claude/settings.local.json
+
+# --- Raw Meshy models: 60-180 MB each (GitHub refuses files over 100 MB), and covered by Meshy's terms ---
+meshes/
+
+# --- Meshy-made preset blades (Dragon, Goldendoodle, Monster Truck) ---
+# Published by default because the app's blade picker uses them. If your Meshy plan
+# doesn't let you share its output, uncomment these and remove the three presets
+# from PRESETS in web/studio/js/kit.js.
+# stl/blade_dragon.stl
+# stl/blade_goldendoodle.stl
+# stl/blade_monstertruck.stl
+# renders/blade_dragon_views.png
+# renders/blade_goldendoodle_views.png
+# renders/blade_monstertruck_views.png
+# renders/dragon*.png
+# web/studio/assets/presets/blade_dragon.*
+# web/studio/assets/presets/blade_goldendoodle.*
+# web/studio/assets/presets/blade_monstertruck.*

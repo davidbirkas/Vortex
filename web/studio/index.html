@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VORTEX Studio</title>
+<link rel="icon" type="image/svg+xml" href="assets/brand/vortex.svg">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Work+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* VOICE: a workshop tool, plain and friendly: what you'll print, what you'll buy, what to do next.
+   IDEA: the kit's own box: kraft cardboard, cream labels held on with masking tape, rubber-stamp titles.
+   PICTURE: the live 3D blade, sitting on a cream card in the Blade step.
+   COLOUR and TYPE: kraft brown, dark-brown ink, stamp red for actions; Alfa Slab One for titles, Work Sans for text.
+   LAYOUT: a box-lid title, folder-tab steps, one step at a time; the Blade step is viewer | controls.
+   The base rules come first; the Kit Box rules at the end refine them. */
+:root{color-scheme:light;
+  --bg:#c9a676;--panel:#fbf7ee;--panel2:#f1e8d6;--ink:#2b2118;--muted:#6b5a45;--edge:#2b2118;--shadow:#2b211833;--line:#e2d6c0;--dots:#2b211812;--red:#cf4128;--red-ink:#b63a24;--red-soft:#f8e1d7;--blue:#2f5f8a;--mark:transparent;--ok:#3d7a3a;--ok-soft:#e4efdb;--warn:#9a4d00;--warn-soft:#f7ead2;--yellow:#7a5a00;--hero:#a98252;--plate:#f8f8f8;--display:"Alfa Slab One",Rockwell,serif;--body:"Work Sans","Helvetica Neue",Arial,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;--b:1px solid #2b211833;--pop:0 1px 1px #2b211822,0 10px 18px -10px #2b211888;--pop-s:0 1px 1px #2b211833;--skew:0deg;--r:2px;--on-red:#fff}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);font:16px/1.6 var(--body);overflow-x:clip;
+  background:radial-gradient(var(--dots) 1.2px,transparent 1.6px) 0 0/12px 12px,var(--bg)}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.1;margin:0;text-wrap:balance;letter-spacing:.01em}
+h1{font-size:40px}h2{font-size:30px}h3{font-size:20px}
+h2{justify-self:start;padding:0 .2em;background:linear-gradient(transparent 58%,var(--mark) 58% 92%,transparent 92%)}
+p{margin:0;max-width:68ch}
+.card>p{max-width:none}   /* a card's intro line runs the card's full width */
+a{color:var(--blue)}
+button,select,input,textarea{font:inherit;color:inherit}
+
+/* buttons: ink-outlined, hard shadow, pressed on click; the main ones are slanted */
+button{min-height:44px;border-radius:var(--r);border:2px solid var(--edge);background:var(--panel);padding:8px 16px;cursor:pointer;font-weight:700;box-shadow:var(--pop-s);transition:transform .06s,box-shadow .06s}
+button:not(:disabled):not([aria-disabled=true]):active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--shadow)}
+button.primary{background:var(--red);border-color:var(--shadow);color:var(--on-red);font-family:var(--display);font-weight:400;letter-spacing:.02em;padding:8px 22px;transform:skewX(var(--skew));box-shadow:var(--pop)}
+button.primary:not(:disabled):not([aria-disabled=true]):hover{background:#c41a24}
+button.primary:not(:disabled):not([aria-disabled=true]):active{transform:skewX(var(--skew)) translate(2px,2px);box-shadow:2px 2px 0 var(--shadow)}
+button:disabled,button[aria-disabled=true]{opacity:.45;cursor:not-allowed}
+button.link{background:none;border:0;padding:0;min-height:0;box-shadow:none;color:var(--blue);text-decoration:underline;font-weight:500;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,.choice:focus-within{outline:3px solid var(--blue);outline-offset:3px}
+
+/* tooltip: a manga speech bubble */
+.next{position:relative;justify-self:start}
+.bubble{position:absolute;left:-4px;bottom:calc(100% + 14px);width:max-content;max-width:290px;background:var(--panel);color:var(--ink);border:2.5px solid var(--edge);font-size:14px;font-weight:500;line-height:1.45;padding:8px 12px;border-radius:18px;box-shadow:var(--pop-s);opacity:0;visibility:hidden;transform:translateY(4px);transition:opacity .12s,transform .12s;pointer-events:none;z-index:5}
+.bubble::before,.bubble::after{content:"";position:absolute;left:26px;top:100%;border:solid transparent}
+.bubble::before{border-width:12px 10px 0 0;border-top-color:var(--edge)}
+.bubble::after{left:29px;border-width:7px 6px 0 0;border-top-color:var(--panel);margin-top:-1px}
+.next:has(button[aria-disabled=true]:hover) .bubble,.next:has(button[aria-disabled=true]:focus-visible) .bubble{opacity:1;visibility:visible;transform:none}
+.bubble:empty{display:none}
+
+input[type=text],input[type=password],select,textarea{min-height:44px;border:2px solid var(--edge);border-radius:var(--r);background:var(--panel);padding:8px 12px;font-size:16px;width:100%}
+input[type=text]:focus,input[type=password]:focus,select:focus,textarea:focus{box-shadow:3px 3px 0 var(--mark)}
+input[type=range]{accent-color:var(--red)}
+input[type=file]{font-size:14px;color:var(--muted)}
+input[type=file]::file-selector-button{margin-right:10px;min-height:38px;padding:6px 14px;border:2px solid var(--edge);border-radius:var(--r);background:var(--panel);color:var(--ink);font:700 14px var(--body);box-shadow:var(--pop-s);cursor:pointer}
+input[type=file]::file-selector-button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--shadow)}
+/* File pickers: the browser's own button (and its "No file chosen") is hidden; this look-alike sits
+   inside the same <label>, so clicking it opens the picker, and the real input keeps keyboard focus. */
+.vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;padding:0}
+.filebtn{display:inline-grid;place-items:center;justify-self:center;min-height:38px;padding:6px 14px;border:2px solid var(--edge);border-radius:var(--r);background:var(--panel);color:var(--ink);font:700 14px var(--body);box-shadow:var(--pop-s);cursor:pointer}
+#imageField .filebtn{justify-self:start}
+label:active>.filebtn,label:active .filebtn{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--shadow)}
+label:has(>.vh:focus-visible) .filebtn{outline:3px solid var(--blue);outline-offset:3px}
+input[type=checkbox],input[type=radio]{accent-color:var(--red);width:18px;height:18px}
+textarea{min-height:88px;resize:none}
+label.field{display:grid;gap:4px;font-size:14px;color:var(--muted)}
+label.field>span{font-weight:700;color:var(--ink)}
+.hint{display:block;color:var(--muted);font-size:13px;line-height:1.4;font-weight:400}
+.muted{color:var(--muted)}.small{font-size:14px}.mono{font-family:var(--mono);font-size:13px}
+
+/* title banner: ink with speed lines and a red slash */
+header.top{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:16px;padding:22px 26px 26px;background:var(--hero);color:#fff;
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),0 100%)}
+header.top::before{content:"";position:absolute;inset:-40%;z-index:-1;background:repeating-conic-gradient(from 0deg at 78% 50%,#ffffff1f 0 1.4deg,transparent 1.4deg 5deg)}
+header.top::after{content:"";position:absolute;z-index:-1;right:-30px;top:0;bottom:0;width:38%;background:var(--red);clip-path:polygon(34% 0,100% 0,100% 100%,0 100%);opacity:.92}
+header.top h1{font-style:italic;transform:skewX(var(--skew));transform-origin:left;color:#fff;text-shadow:3px 3px 0 var(--red),6px 6px 0 #000}
+.grow{flex:1}
+
+/* step tabs: slanted, the current one red */
+nav.steps{display:flex;gap:10px;overflow-x:auto;padding:16px 8px 10px 6px;border-bottom:3px solid var(--edge)}
+nav.steps button{flex:none;transform:skewX(var(--skew));border:2.5px solid var(--edge);background:var(--panel);border-radius:0;padding:6px 20px;font-family:var(--display);font-size:19px;font-weight:400;color:var(--muted);box-shadow:var(--pop-s)}
+nav.steps button b{display:inline-grid;place-items:center;width:24px;height:24px;margin-right:8px;background:var(--ink);color:var(--bg);font-family:var(--display);font-size:13px;font-weight:400}
+nav.steps button[aria-current=step]{color:var(--on-red);background:var(--red);border-color:var(--shadow)}
+nav.steps button[aria-current=step] b{background:var(--on-red);color:var(--red)}
+nav.steps button:not([aria-current=step]):active{transform:skewX(var(--skew)) translate(2px,2px)}
+
+section.step{padding-block:24px 48px;display:grid;gap:22px}
+section.step[hidden]{display:none}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card{position:relative;background:var(--panel);border:var(--b);border-radius:var(--r);box-shadow:var(--pop);padding:18px;display:grid;gap:12px;align-content:start}
+.card.disabled{opacity:.75}
+.drop{border:2.5px dashed var(--edge);border-radius:var(--r);padding:22px;text-align:center;display:grid;gap:8px;place-items:center;min-height:150px;
+  background:repeating-linear-gradient(-45deg,transparent 0 10px,var(--dots) 10px 12px),var(--panel2)}
+.drop.over{border-color:var(--red);border-style:solid;background:var(--red-soft)}
+.cards2{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* PreForm connection: a status light at the top of the Open in PreForm card */
+.pfstatus{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600}
+.pfstatus .light{flex:none;width:12px;height:12px;border-radius:50%;background:#a99b86;box-shadow:inset 0 -1px 1px #0003}
+.pfstatus.on .light{background:#38a35a;box-shadow:0 0 0 3px #38a35a33,0 0 8px #38a35a99}
+.pfstatus.off .light{background:var(--red)}
+.pfstatus.off{color:var(--red-ink)}
+@media(prefers-reduced-motion:no-preference){.pfstatus:not(.on):not(.off) .light{animation:pfblink 1s ease-in-out infinite alternate}@keyframes pfblink{to{opacity:.35}}}
+#openpf{display:inline-flex;align-items:center;gap:10px;padding-left:14px;background:#0e65b5;box-shadow:0 2px 0 #08467f}#openpf img{height:19px;width:auto}#openpf:not(:disabled):hover{background:#0b579c}   /* PreForm's own blue, from its app icon */
+label.inline:has(>input[type=checkbox]){flex-wrap:nowrap;align-items:flex-start}label.inline>input[type=checkbox]{flex:none;margin-top:3px}
+.launcher{display:grid;grid-template-columns:240px minmax(0,1fr);gap:16px;align-items:center}
+.launcher img{width:240px;height:auto;border-radius:2px;border:2px solid var(--edge);background:var(--plate)}
+.alert{display:flex;gap:10px;align-items:flex-start;color:var(--yellow);font-size:14px;font-weight:500}
+.alert .bang{flex:none;display:grid;place-items:center;width:22px;height:22px;background:#ffd23f;color:#15131b;border:2px solid var(--shadow);font-family:var(--display);font-size:13px;line-height:1;transform:skewX(var(--skew))}
+.alert button.link{color:inherit}
+h3.brand{display:flex;align-items:center;gap:10px}h3.brand img{width:30px;height:30px;border:0;border-radius:0;object-fit:contain}
+.controls h4{margin:8px 0 0;font-family:var(--display);font-weight:400;font-size:15px;letter-spacing:.02em}
+.choice.pic img{width:100%;height:auto;aspect-ratio:1;border-radius:2px;border:1.5px solid var(--edge);background:var(--plate);margin-bottom:4px}
+.matgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.6fr) minmax(200px,1fr);gap:10px 12px;align-items:center}
+.matgrid>span{font-size:14px;font-weight:600}
+.note{font-size:14px;font-weight:500;border:2px solid var(--edge);border-radius:var(--r);padding:10px 12px;background:var(--panel2)}
+.note.warn{background:var(--warn-soft)}.note.ok{background:var(--ok-soft)}.note.bad{background:var(--red-soft);border-color:var(--red)}
+
+/* the 3D viewer: an arena with speed lines */
+.bench{display:grid;gap:10px}
+/* The viewer fills the width; the convert controls and results float over its right side (the HUD),
+   with no background of their own. Only real controls take the mouse, so dragging anywhere else on
+   the viewer still turns the model; the 3D view is shifted left so the HUD doesn't cover it. */
+.stage{position:relative;display:grid;min-height:min(62vh,560px)}
+.stage>.viewer{position:absolute;inset:0;height:auto;min-height:0}
+.hud{position:relative;z-index:1;justify-self:end;align-self:start;width:min(460px,46%);padding:18px;display:grid;gap:10px}
+.hud .controls{gap:10px}
+.hud:not(:has(>:not([hidden]))){display:none}
+.hud,.hud *{pointer-events:none}
+.hud :is(input,select,textarea,button,label,a,summary){pointer-events:auto}
+.viewer{position:relative;height:min(62vh,560px);min-height:340px;border:3px solid var(--edge);border-radius:var(--r);box-shadow:var(--pop);overflow:hidden;
+  background:repeating-conic-gradient(from 0deg at 50% 52%,#15131b0d 0 1.2deg,transparent 1.2deg 6deg),radial-gradient(circle at 50% 52%,#ffffff 0 28%,#efe9dc 72%,#ddd4c2)}
+.viewer canvas{display:block;width:100%;height:100%}
+.viewer .tag{position:absolute;left:12px;top:12px;font-size:13px;font-weight:700;color:#fff;background:var(--hero);padding:3px 10px;transform:skewX(var(--skew))}
+.zoomhint{position:absolute;left:50%;top:50%;z-index:2;transform:translate(-50%,-50%);background:#2b2118e0;color:#fbf7ee;padding:8px 16px;border-radius:6px;font-size:14px;font-weight:600;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}
+.zoomhint.on{opacity:1}
+.viewbar{position:absolute;left:12px;bottom:12px;z-index:1;display:flex;flex-wrap:wrap;gap:8px}   /* floats on the 3D view, bottom left */
+/* Original | Blade: a switch, off = the uploaded model, on = the blade. Disabled unless both exist
+   (a ready-made blade has no original; an upload has no blade until it is converted). */
+.vswitch{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;background:var(--panel);border:1.5px solid #2b211855;border-radius:999px;font-size:14px;font-weight:600;cursor:pointer;user-select:none}
+.vswitch input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.vswitch .track{position:relative;flex:none;width:36px;height:20px;border-radius:999px;background:#2b211840;transition:background-color .15s}
+.vswitch .track::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0004;transition:transform .15s}
+.vswitch input:checked+.track{background:var(--red)}
+.vswitch input:checked+.track::after{transform:translateX(16px)}
+.vswitch>span:first-child{color:var(--ink)}.vswitch>span:last-child{color:var(--muted)}
+.vswitch:has(input:checked)>span:first-child{color:var(--muted)}.vswitch:has(input:checked)>span:last-child{color:var(--ink)}
+.vswitch:has(input:focus-visible) .track{outline:3px solid var(--blue);outline-offset:2px}
+.vswitch:has(input:disabled){opacity:.5;cursor:not-allowed}
+.controls{display:grid;gap:14px}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.inline{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+progress{width:100%;height:12px;accent-color:var(--red);border:2px solid var(--edge)}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px}
+.checks li{display:flex;gap:10px;align-items:baseline}
+.checks li::before{content:"✓";flex:none;display:inline-grid;place-items:center;width:20px;height:20px;background:var(--ok);color:#fff;font-weight:700;font-size:12px;transform:skewX(var(--skew)) translateY(3px)}
+.checks li.fail::before{content:"✗";background:var(--red)}
+/* the checks fold into one line ("All 5 checks passed"); they open by themselves when one fails */
+.checkbox summary{display:flex;gap:10px;align-items:baseline;font-size:14px;font-weight:600;cursor:pointer;list-style:none}
+.checkbox summary::-webkit-details-marker{display:none}
+.checkbox summary::after{content:"Show details";margin-left:auto;font-size:12px;font-weight:500;color:var(--blue);text-decoration:underline;white-space:nowrap}
+.checkbox[open] summary::after{content:"Hide details"}
+.checkbox.plain summary{cursor:default;font-weight:500}.checkbox.plain summary::after{content:none}
+.checkbox .badge{flex:none;display:inline-grid;place-items:center;width:20px;height:20px;background:var(--ok);color:#fff;font-weight:700;font-size:12px;transform:skewX(var(--skew)) translateY(3px)}
+.checkbox.bad .badge{background:var(--red)}
+.checkbox .checks{margin-top:10px;font-size:13px}
+dl.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0}
+dl.stats div{background:var(--panel);border:2px solid var(--edge);border-radius:var(--r);padding:8px 10px;box-shadow:var(--pop-s)}
+dl.stats dt{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+dl.stats dd{margin:0;font-family:var(--display);font-size:clamp(17px,1.6vw,22px);white-space:nowrap;letter-spacing:-.01em;font-style:italic;color:var(--red-ink);font-variant-numeric:tabular-nums}
+
+.choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.choice{position:relative;display:grid;gap:2px;background:var(--panel);border:2px solid var(--edge);border-radius:var(--r);padding:10px 12px;cursor:pointer;box-shadow:var(--pop-s)}
+.choice:has(input:checked){border-color:var(--red);background:var(--red-soft);box-shadow:4px 4px 0 var(--red)}
+.choice input{position:absolute;opacity:0;pointer-events:none}
+.choice b{font-family:var(--display);font-weight:400}.choice small{color:var(--muted);font-size:13px}
+.tips{display:grid;gap:8px}
+.tip{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--panel);border:2px solid var(--edge);border-radius:var(--r);padding:6px 10px 6px 6px}
+.tip b{font-family:var(--display);font-weight:400}
+.tip img{width:64px;height:64px;border-radius:2px;border:1.5px solid var(--edge);background:var(--plate);object-fit:contain}
+.tip:has(output:not(:empty):not([data-n="0"])){border-color:var(--red);background:var(--red-soft);box-shadow:3px 3px 0 var(--red)}
+.tip small{display:block;color:var(--muted);font-size:13px}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{min-width:40px;min-height:40px;padding:0;font-family:var(--display);font-weight:400}
+.stepper output{min-width:2ch;text-align:center;font-family:var(--display);font-size:22px;font-variant-numeric:tabular-nums}
+
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1.5px solid var(--line);vertical-align:top}
+thead th{background:var(--ink);color:var(--bg);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-bottom:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.num{font-family:var(--display);font-size:15px}
+table.list{table-layout:fixed;min-width:560px}
+table.list col.qty{width:64px}table.list col.name{width:40%}table.list col.mass{width:110px}
+.actions{display:flex;flex-wrap:wrap;gap:12px}
+.log{font-family:var(--mono);font-size:12.5px;white-space:pre-wrap;background:var(--panel2);border:2px solid var(--edge);border-radius:var(--r);padding:10px 12px;max-height:220px;overflow:auto}
+.guide{display:grid;gap:18px}
+.gstep{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:18px;background:var(--panel);border:var(--b);border-radius:var(--r);box-shadow:var(--pop);padding:14px}
+.gstep.noimg{grid-template-columns:minmax(0,1fr)}
+.gstep img{width:100%;height:auto;border-radius:2px;border:2px solid var(--edge);background:var(--plate);aspect-ratio:4/3;object-fit:contain}
+.gstep .n{justify-self:start;font-family:var(--display);font-size:13px;color:var(--on-red);background:var(--red);padding:2px 10px;transform:skewX(var(--skew))}
+.gstep .body{display:grid;gap:8px;align-content:start}
+details summary{cursor:pointer;color:var(--muted);font-size:14px}
+footer{border-top:3px solid var(--edge);padding-block:16px 40px;color:var(--muted);font-size:13px}
+
+@media(max-width:900px){.cards{grid-template-columns:minmax(0,1fr)}.stage{display:contents}.bench{display:flex;flex-direction:column}#viewer{order:1}#hud{order:2}.stage>.viewer{position:relative;height:52vh;min-height:300px}.hud{width:auto;padding:18px 0 0}.hud,.hud *{pointer-events:auto}header.top::after{width:24%}}
+@media(max-width:600px){.launcher{grid-template-columns:minmax(0,1fr)}.matgrid{grid-template-columns:minmax(0,1fr)}.cards2{grid-template-columns:minmax(0,1fr)}
+  h1{font-size:30px}header.top{padding:18px 18px 24px}header.top::after{width:16%}.gstep{grid-template-columns:minmax(0,1fr)}dl.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.row2{grid-template-columns:minmax(0,1fr)}
+  nav.steps button{padding:6px 12px;font-size:16px}}
+@media(prefers-reduced-motion:no-preference){section.step:not([hidden]){animation:in .22s cubic-bezier(.2,.9,.3,1.2)}@keyframes in{from{opacity:0;transform:translateX(14px)}}}
+/* ---- Kit Box */
+body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .17 0 0 0 0 .12 0 0 0 0 .08 .6 0 0 0 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),var(--bg)}
+h1,h2,h3{font-weight:400;letter-spacing:.01em}
+h2{justify-self:start;background:none;color:var(--red);border:3px solid var(--red);border-radius:6px;padding:2px 12px;transform:rotate(-2deg);text-transform:uppercase;opacity:.92}
+.card{border:0;margin-top:8px}
+.card::before{content:"";position:absolute;top:-11px;left:50%;width:96px;height:22px;margin-left:-48px;background:#efe3c3d9;box-shadow:0 1px 2px #0002;transform:rotate(-2.5deg)}
+.gstep{border:0}
+button{border:1.5px solid #2b211855;box-shadow:0 1px 0 #2b211833;background:#fffdf7}
+button.primary{background:var(--red);border:0;box-shadow:0 2px 0 #8c2a17;font-family:var(--display);font-weight:400;letter-spacing:.04em}
+button.primary:not(:disabled):not([aria-disabled=true]):hover{background:#b63a24}
+input[type=text],input[type=password],select,textarea{border:1.5px solid #2b211855;background:#fffdf7}
+header.top{clip-path:none;border-radius:2px;padding:26px 26px 28px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .17 0 0 0 0 .12 0 0 0 0 .08 .6 0 0 0 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),var(--hero);color:var(--ink);box-shadow:inset 0 -3px 0 #0001}
+header.top::before{inset:auto 0 0 0;height:3px;background:repeating-linear-gradient(90deg,#2b211855 0 10px,transparent 10px 18px)}
+header.top::after{display:none}
+header.top h1{display:inline-block;font-style:normal;color:var(--red-ink);text-shadow:none;border:4px solid var(--red-ink);border-radius:8px;padding:4px 16px 6px;transform:rotate(-2deg);text-transform:uppercase;background:#fbf7ee;box-shadow:0 1px 2px #0003,0 0 0 5px #fbf7ee}   /* stamped on a cream label: 5.4:1 */
+header.top{justify-content:center}header.top h1{font-size:60px}   /* just the title, centred */
+@media(max-width:600px){header.top h1{font-size:40px}}
+/* logo: a three-bladed top seen from above, stamped in red on a round cream sticker */
+header.top{gap:14px 26px}
+.logo{width:104px;height:104px;flex:none;filter:drop-shadow(0 1px 2px #0003);transform:rotate(-6deg)}
+.logo-bg{fill:#fbf7ee}.logo-blade,.logo use{fill:var(--red-ink)}.logo-swirl{stroke:var(--red-ink)}.logo-hub{fill:var(--ink)}
+header.top .titles{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.tagline{margin:0 0 0 6px;padding:3px 12px;background:#fbf7ee;color:var(--ink);font-weight:600;font-size:16px;border-radius:2px;box-shadow:0 1px 2px #0003;transform:rotate(1deg)}   /* a strip of label tape */
+@media(max-width:600px){.logo{width:72px;height:72px}header.top .titles{align-items:center;text-align:center}.tagline{font-size:14px;margin:0}}
+nav.steps{border-bottom:2px dashed #2b211866;gap:8px}
+nav.steps button{border:0;background:#e9dcc2;box-shadow:0 1px 1px #2b211833;border-radius:6px 6px 0 0;font-size:18px;color:#6b5a45}
+nav.steps button b{background:#6b5a45;color:#fbf7ee;border-radius:50%}
+nav.steps button[aria-current=step]{background:#fbf7ee;color:var(--ink)}
+nav.steps button[aria-current=step] b{background:var(--red);color:#fff}
+.viewer{border:0;background:radial-gradient(circle at 50% 50%,#fbf7ee 0 30%,#eadcc0 75%)}
+.viewer .tag{background:#fbf7ee;color:var(--ink);box-shadow:0 1px 2px #0003;transform:rotate(-1.5deg)}
+thead th{background:none;color:var(--muted);border-bottom:2px dashed #2b211866}
+dl.stats div{border:1px solid #2b211833}
+dl.stats dd{font-style:normal;color:var(--ink)}
+.drop{border:2px dashed #2b211866;background:#f6efe0}
+.choice,.tip{border:1px solid #2b211833;box-shadow:0 1px 1px #2b211822}
+.choice:has(input:checked),.tip:has(output:not(:empty):not([data-n="0"])){border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+.choice.pic img,.tip img,.launcher img,.gstep img{border:1px solid #2b211822}
+
+/* Blade step: a source row is its controls, with a square preview of its mesh on the right.
+   --prev (set by app.js) is the height of the Meshy row's controls, so both previews match it. */
+.card.source{grid-template-columns:minmax(0,1fr) var(--prev,230px);gap:22px;align-items:start}
+.card.source>.controls:has(>.drop){align-self:stretch;grid-template-rows:minmax(0,1fr)}   /* the drop area takes the row's spare height */
+.drop{align-content:center}
+.srcprev{position:relative;display:block;width:var(--prev,230px);height:var(--prev,230px);padding:0;overflow:hidden;text-align:left;background:#fffdf7;font-weight:400}
+.srcprev .pic{position:absolute;inset:0;display:grid;place-items:center;background:var(--plate)}
+.srcprev img{width:100%;height:100%;object-fit:contain}
+.srcprev .ph{padding:18px;text-align:center;color:var(--muted);font-size:13px;line-height:1.4}
+.srcprev .cap{position:absolute;left:0;right:0;bottom:0;display:grid;gap:1px;padding:8px 10px;background:#fffdf7eb;border-top:1px solid #2b211822}
+.srcprev:disabled{opacity:1;cursor:default;box-shadow:none;background:transparent;border-color:transparent}
+.srcprev:disabled .pic{border:2px dashed #2b211840;background:transparent}
+.srcprev:disabled .cap{display:none}
+.srcprev b{font-family:var(--display);font-weight:400;font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+.srcprev small{color:var(--muted);font-size:12px;font-weight:500}
+.srcprev[aria-pressed=true]{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+.srcprev[aria-pressed=true] .cap{background:#f8e1d7f0}
+.srcprev[aria-pressed=true] .pic::after{content:"Selected";position:absolute;top:8px;left:8px;background:var(--red);color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:2px}
+/* Meshy: text and image inputs share one cell, so switching never changes the row's height */
+.modes{display:grid}.modes>*{grid-area:1/1;align-content:start}.modes>[inert]{visibility:hidden}
+.keyrow{flex-wrap:nowrap;gap:8px}.keyrow input{flex:1}
+.group{display:grid;gap:12px}   /* a title above its card, as in the Build step */
+.presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px}
+.presets button{text-align:left;display:grid;gap:0;padding:6px;background:#fffdf7;font-family:var(--display);font-weight:400;font-size:15px}
+.presets img{width:100%;height:auto;aspect-ratio:1;border-radius:2px;border:1px solid #2b211822;background:var(--plate)}
+.presets button[aria-pressed=true]{border-color:var(--red);background:var(--red-soft);box-shadow:0 0 0 2px var(--red)}
+@media(max-width:700px){.card.source{grid-template-columns:minmax(0,1fr)}.srcprev{width:min(100%,320px);height:auto;aspect-ratio:1}}
+</style>
+<script>/* trial look: add ?theme=f27 to the address */ if(/[?&]theme=f27\b/.test(location.search))document.write('<link rel="stylesheet" href="trial-f27.css">')</script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <svg class="logo" viewBox="-32 -32 64 64" aria-hidden="true">
+      <circle class="logo-bg" r="31.5"/>
+      <circle class="logo-swirl" r="27" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="38 18.55" transform="rotate(-62)"/>
+      <path id="logoBlade" class="logo-blade" d="M-8.5-5C-12-15-5-24 7-26.5C2-20 1.5-13 6-6.5Z"/>
+      <use href="#logoBlade" transform="rotate(120)"/>
+      <use href="#logoBlade" transform="rotate(240)"/>
+      <circle class="logo-hub" r="9.5"/>
+      <circle class="logo-bg" r="3.5"/>
+    </svg>
+    <div class="titles">
+      <h1>VORTEX Studio</h1>
+      <p class="tagline">Design, print and launch your own battle top</p>
+    </div>
+  </header>
+
+  <nav class="steps" aria-label="Steps">
+    <button data-go="blade" aria-current="step"><b>1</b>Blade</button>
+    <button data-go="kit"><b>2</b>Kit</button>
+    <button data-go="print"><b>3</b>Print</button>
+    <button data-go="build"><b>4</b>Build</button>
+  </nav>
+
+  <!-- ============================================================ 1 BLADE: source, then convert -->
+  <section class="step" id="step-blade">
+    <div class="group">
+    <h3>Start from a finished blade</h3>
+    <div class="card">
+      <p class="small muted">The blade is the top part of your VORTEX and gives it its look.</p>
+      <div class="presets" id="presets"></div>
+    </div>
+    </div>
+    <div class="group">
+    <h3 class="brand"><img src="assets/brand/meshy.png" alt="" width="20" height="20">Generate with Meshy</h3>
+    <div class="card source" id="meshyCard">
+      <div class="controls">
+        <div class="inline small">
+          <label class="inline"><input type="radio" name="mmode" value="text" checked> From text</label>
+          <label class="inline"><input type="radio" name="mmode" value="image"> From an image</label>
+        </div>
+        <div class="modes">
+          <div class="controls" id="modeText">
+            <label class="field" id="promptField"><span>Describe the top</span>
+              <textarea id="prompt" maxlength="700" placeholder="a phoenix with spread wings, flames curling outwards"></textarea></label>
+            <label class="inline small"><input type="checkbox" id="hint" checked> Add "round battle-top blade, flat back, seen from above"</label>
+          </div>
+          <div class="controls" id="modeImage" inert>
+            <label class="field" id="imageField"><span>Image (PNG or JPG, under 20 MB)</span><input type="file" id="mimage" class="vh" accept="image/png,image/jpeg,image/webp"><span class="inline"><span class="filebtn" aria-hidden="true">Choose File</span><span class="small muted" id="mimageName"></span></span></label>
+          </div>
+        </div>
+        <label class="field"><span>Meshy API key</span>
+          <span class="inline keyrow"><input type="password" id="mkey" autocomplete="off" placeholder="msy_…"><button type="button" id="savekey">Save key</button><button type="button" id="forgetkey">Forget</button></span>
+          <small class="hint"><span id="keystate"></span> Get a key at meshy.ai under API settings. It stays in this browser and is sent only to Meshy. Each generation uses Meshy API credits.</small></label>
+        <button class="primary" id="generate">Generate</button>
+        <progress id="mprog" value="0" max="1" hidden></progress>
+        <span class="small muted" id="mstatus"></span>
+        <a id="mlink" hidden target="_blank" rel="noopener">Download the STL from Meshy</a>
+      </div>
+      <button type="button" class="srcprev" id="prev-meshy" data-slot="meshy" aria-pressed="false" disabled title="Show this model and its blade">
+        <span class="pic"><img alt="" hidden><span class="ph">Your generated model shows here</span></span>
+        <span class="cap"><b></b><small></small></span>
+      </button>
+    </div>
+    </div>
+    <div class="group">
+    <h3>Or upload a model</h3>
+    <div class="card source">
+      <div class="controls">
+        <label class="drop" id="drop">
+          <span><b id="dropTitle">Drop an STL, OBJ or GLB here</b></span>
+          <span class="small muted">or choose a file</span>
+          <input type="file" id="file" class="vh" accept=".stl,.obj,.glb"><span class="filebtn" aria-hidden="true">Choose File</span>
+        </label>
+      </div>
+      <button type="button" class="srcprev" id="prev-upload" data-slot="upload" aria-pressed="false" disabled title="Show this model and its blade">
+        <span class="pic"><img alt="" hidden><span class="ph">Your uploaded model shows here</span></span>
+        <span class="cap"><b></b><small></small></span>
+      </button>
+    </div>
+    </div>
+    <div class="bench" id="bench">
+      <div class="stage">
+        <div class="viewer" id="viewer"><span class="tag" id="vtag">Load or select a model to display</span>
+          <div class="viewbar" id="viewbar">
+            <label class="vswitch"><span>Original</span><input type="checkbox" role="switch" id="viewSwitch" aria-label="Show the blade" disabled><span class="track" aria-hidden="true"></span><span>Blade</span></label>
+          </div>
+        </div>
+        <div class="hud" id="hud">
+        <div id="convertPanel" class="controls" hidden>
+          <label class="field"><span>Name (engraved under the blade)</span><input type="text" id="bname" maxlength="14" autocomplete="off"></label>
+          <div class="row2">
+            <label class="field"><span>Art faces</span>
+              <select id="up"><option value="+z">+Z (up)</option><option value="-z">−Z</option><option value="+y">+Y</option><option value="-y">−Y</option><option value="+x">+X</option><option value="-x">−X</option></select>
+              <small class="hint">The side with the artwork; it ends up on top.</small></label>
+            <label class="field"><span>Rotate <output id="rotv">0°</output></span><input type="range" id="rot" min="0" max="345" step="15" value="0">
+              <small class="hint">Turns the art relative to the launcher openings.</small></label>
+          </div>
+          <span class="small muted" id="guess"></span>
+          <label class="inline small"><input type="checkbox" id="mirror"> <span>Mirror <small class="hint">Flips the art left to right, so the teeth face the other way.</small></span></label>
+          <button class="primary" id="convert">Convert into blade</button>
+          <progress id="cprog" value="0" max="1" hidden></progress>
+          <span class="small muted" id="cstatus"></span>
+        </div>
+        <div id="result" class="controls" hidden>
+          <dl class="stats">
+            <div><dt>Mass</dt><dd id="smass">–</dd></div>
+            <div><dt>Height</dt><dd id="sheight">–</dd></div>
+            <div><dt>Spin inertia</dt><dd id="sizz">–</dd></div>
+          </dl>
+          <details class="checkbox" id="checksBox"><summary><span class="badge" id="checksBadge">✓</span><span id="checksSum"></span></summary><ul class="checks" id="checks"></ul></details>
+          <div id="notes" class="controls"></div>
+        </div>
+        </div>
+      </div>
+    </div>
+    <div class="next">
+      <button id="toKit" class="primary" aria-disabled="true" aria-describedby="toKitWhy">Next: kit</button>
+      <span role="tooltip" id="toKitWhy" class="bubble"></span>
+    </div>
+  </section>
+
+  <!-- ============================================================ 2 KIT -->
+  <section class="step" id="step-kit" hidden>
+    <div class="group">
+    <h3>Weight ring</h3>
+    <div class="card">
+      <p class="small muted">The ring sits under the blade and puts weight at the rim, so the top spins longer and steadier.</p>
+      <div class="tips" id="rings"></div></div>
+    </div>
+    <div class="group">
+    <h3>Tips</h3>
+    <div class="card"><p class="small muted">The tip is what the top spins on. Print as many as you like and swap them in seconds.</p><div class="tips" id="tips"></div></div>
+    </div>
+    <div class="group">
+    <h3>Launcher</h3>
+    <div class="card">
+      <p class="small muted">Hook the top onto the launcher and pull the ripcord to spin it up to about 8,000 rpm.</p>
+      <div class="launcher">
+        <img src="assets/guide/kit_launcher.png" alt="The launcher kit: body, lid, gear, prong plate and ripcord" width="240" height="180" loading="lazy">
+        <div class="controls">
+          <label class="inline"><input type="checkbox" id="launcher" checked> Print the ripcord launcher (body, lid, gear, prong plate, ripcord)</label>
+          <label class="field" style="max-width:260px"><span>Spare gears</span><select id="spares"><option>0</option><option>1</option><option selected>2</option><option>3</option></select></label>
+        </div>
+      </div></div>
+    </div>
+    <div class="next"><button class="primary" id="toPrint">Next: print</button></div>
+  </section>
+
+  <!-- ============================================================ 3 PRINT -->
+  <section class="step" id="step-print" hidden>
+    <div class="group">
+    <h3>Part List</h3>
+    <div class="card">
+      <div class="scroll"><table id="ptable" class="list"><colgroup><col class="qty"><col><col class="mass"></colgroup><thead><tr><th class="num">Qty</th><th>Part</th><th>Mass each</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    </div>
+    <div class="group">
+    <h3>Get the files</h3>
+    <div class="card">
+      <div class="actions">
+        <button class="primary" id="dlzip">Download all (ZIP of STLs)</button>
+        <button id="dlblade">Download the blade STL</button>
+      </div>
+      <span class="small muted" id="dlstate"></span>
+      <p class="small muted" id="dlhint"></p>
+    </div>
+    </div>
+    <div class="group">
+    <h3 class="brand"><img src="assets/brand/preform.png" alt="" width="20" height="20">Open in PreForm</h3>
+    <div class="card" id="pfCard">
+      <div class="pfstatus" id="pfstate" role="status"><span class="light" aria-hidden="true"></span><span id="pfstateText">Looking for PreForm…</span></div>
+      <p class="small muted">Sets up PreForm for you: one scene per build, oriented, supported and laid out or packed on Fuse. PreForm must be running on this computer.</p>
+      <div class="controls">
+        <h4>Printer</h4>
+        <div class="choices" id="printers"></div>
+        <h4>Material and layer height</h4>
+        <div class="matgrid" id="matgrid"></div>
+        <div class="alert" id="padWarn" role="status" hidden><span class="bang" aria-hidden="true">!</span><span><span id="padWarnText"></span> <button class="link" id="padWarnKit">Change tips</button></span></div>
+        <div class="inline small"><span class="muted" id="matNote"></span><button id="matReset" class="link" hidden>Use the recommended settings</button></div>
+        <h4>Folder</h4>
+        <div id="pfNoPicker" class="note warn" hidden>Writing the files for PreForm needs Chrome or Edge. In this browser, download the ZIP and open the STLs in PreForm by hand.</div>
+        <div class="inline"><button id="pickdir">Choose a folder…</button><span class="small" id="dirname">No folder yet</span></div>
+        <label class="field"><span>Full path of that folder (browsers keep it hidden, so type it once)</span>
+          <input type="text" id="dirpath" autocomplete="off" spellcheck="false" placeholder="/Users/you/VORTEX Studio"></label>
+        <label class="inline small"><input type="checkbox" id="saveform" checked> Also save everything as one PreForm project (.form) in the folder</label>
+        <div class="actions"><button class="primary" id="openpf"><img src="assets/brand/formlabs-mark.png" alt="" width="28" height="19">Set up in PreForm</button></div>
+        <div class="log" id="pflog" hidden></div>
+      </div>
+    </div>
+    </div>
+    <div class="next"><button class="primary" id="toBuild">Next: build</button></div>
+  </section>
+
+  <!-- ============================================================ 4 BUILD -->
+  <section class="step" id="step-build" hidden>
+    <div class="group">
+    <h3>What to buy</h3>
+    <div class="card"><div class="scroll"><table id="btable" class="list"><colgroup><col class="qty"><col class="name"><col></colgroup><thead><tr><th class="num">Qty</th><th>Item</th><th>What it's for</th></tr></thead><tbody></tbody></table></div></div>
+    </div>
+    <div class="guide" id="guide"></div>
+  </section>
+
+  <footer>VORTEX Studio runs the same blade rules as the project's CAD scripts: the launcher openings, hub, lip and tip socket are cut into your art, the top is balanced on its spin axis, and every blade is checked against the rings and tips. Geometry by manifold-3d and meshoptimizer. Not compatible with official Beyblade parts.</footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

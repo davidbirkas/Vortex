@@ -1,0 +1,142 @@
+/* TRIAL theme, loaded only with ?theme=f27 (see index.html). It restyles the Kit Box page after the
+   look of a Formlabs roadmap page: Inter, a light grey page, white panels with a thin grey line,
+   a dark slate bar, Formlabs blue for actions, a faint grid behind the title. Delete this file and
+   the one <script> line in index.html to drop it. */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap");
+
+:root{
+  --bar:#22262b;--bar-muted:#b6bdc7;--view:#f7f8fa;
+  --bg:#f4f6f9;--panel:#fff;--panel2:#f7f8fa;--ink:#1b1f24;--muted:#5a6370;--edge:#dfe3e8;--line:#dfe3e8;--shadow:#1b1f2414;--dots:transparent;
+  --red:#1565d8;--red-ink:#0f4fae;--red-soft:#eaf2fd;--blue:#1565d8;--on-red:#fff;
+  --ok:#17734a;--ok-soft:#e7f4ed;--warn:#b84100;--warn-soft:#fff1e8;--yellow:#b84100;--hero:#22262b;--plate:#f7f8fa;
+  --display:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --body:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --b:1px solid #dfe3e8;--pop:none;--pop-s:none;--r:8px}
+
+body{background:var(--bg);color:var(--ink);font-size:16px;line-height:1.5}
+h1,h2,h3{font-family:var(--display);font-weight:600;letter-spacing:-.025em}
+h2{transform:none;border:0;padding:0;color:var(--ink);text-transform:none;opacity:1;font-size:26px}
+h3{font-size:19px}
+
+/* title: the hero panel, white with a faint grid */
+header.top{margin-top:20px;padding:44px 40px;border:1px solid var(--line);border-radius:12px;box-shadow:none;color:var(--ink);
+  background:linear-gradient(90deg,#dfe3e88c 1px,transparent 1px) 0 0/32px 32px,linear-gradient(#dfe3e88c 1px,transparent 1px) 0 0/32px 32px,#fff}
+header.top::before,header.top::after{display:none}
+header.top h1{transform:none;border:0;background:none;box-shadow:none;padding:0;text-transform:none;color:var(--ink);font-weight:600;letter-spacing:-.025em;line-height:1.04}
+
+/* steps: the dark slate bar, the current one blue */
+nav.steps{margin-top:16px;padding:8px;gap:4px;background:var(--bar);border:0;border-radius:12px}
+nav.steps button{min-height:38px;padding:6px 14px;border:0;border-radius:10px;background:transparent;box-shadow:none;color:var(--bar-muted);font-family:var(--body);font-size:14px;font-weight:500;transition:background-color .15s,color .15s}
+/* hover only tints the background; the text keeps its colour (beats the general button hover) */
+nav.steps button:not(:disabled):not([aria-disabled=true]):hover{color:var(--bar-muted);background:#ffffff14}
+nav.steps button[aria-current=step]:not(:disabled):hover{color:#fff;background:var(--blue)}
+nav.steps button b{width:20px;height:20px;margin-right:8px;border-radius:50%;background:#ffffff1f;color:#fff;font-family:var(--body);font-size:11px;font-weight:600}
+nav.steps button[aria-current=step]{background:var(--blue);color:#fff}
+nav.steps button[aria-current=step] b{background:#fff;color:var(--blue)}
+
+/* panels */
+.card,.gstep{margin-top:0;border:1px solid var(--line);border-radius:8px;box-shadow:none}
+.card::before{display:none}
+
+/* buttons: blue primary, white ghost with a grey line */
+button{min-height:42px;border:1px solid var(--line);border-radius:10px;background:#fff;box-shadow:none;font-weight:600;font-size:15px;transition:border-color .15s,color .15s,background-color .15s}
+button:not(:disabled):not([aria-disabled=true]):hover{border-color:var(--blue);color:var(--red-ink)}
+button:not(:disabled):not([aria-disabled=true]):active{transform:none;box-shadow:none}
+button.primary{border:0;background:var(--blue);color:#fff;font-family:var(--body);font-weight:600;letter-spacing:0;padding:10px 20px;box-shadow:none}
+button.primary:not(:disabled):not([aria-disabled=true]):hover{background:var(--red-ink);color:#fff}
+button.primary:not(:disabled):not([aria-disabled=true]):active{transform:none;box-shadow:none}
+button.link{border:0;color:var(--blue)}
+#openpf{box-shadow:none;border-radius:10px}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,.choice:focus-within{outline:2px solid var(--blue);outline-offset:2px}
+.bubble{border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px -12px #1b1f2440}
+.bubble::before{border-top-color:var(--line)}
+
+input[type=text],input[type=password],select,textarea{border:1px solid var(--line);border-radius:8px;background:#fff}
+input[type=text]:focus,input[type=password]:focus,select:focus,textarea:focus{box-shadow:none;border-color:var(--blue)}
+.filebtn{border:1px solid var(--line);border-radius:10px;box-shadow:none;font-family:var(--body);font-weight:600}
+
+.drop{border:1.5px dashed #c5ccd5;border-radius:8px;background:var(--view);transition:border-color .15s}
+.drop:hover{border-color:var(--orange)}   /* orange like its Choose File button; keyboard focus shows on the button, in blue */
+.drop.over{border-color:var(--orange);background:#ffeee6}
+
+/* picks: grey line, blue when chosen */
+.presets button,.srcprev,.choice,.tip{background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:none}
+.presets img,.choice.pic img,.tip img,.launcher img,.gstep img{border:0;border-radius:6px;background:var(--plate)}
+.presets button[aria-pressed=true],.srcprev[aria-pressed=true],.choice:has(input:checked),.tip:has(output:not(:empty):not([data-n="0"])){border-color:var(--blue);background:#fff;box-shadow:0 0 0 2px var(--blue)}
+.srcprev[aria-pressed=true] .cap{background:#eaf2fdf0}
+.srcprev[aria-pressed=true] .pic::after{background:var(--blue);border-radius:4px}
+.srcprev .cap{background:#ffffffeb;border-top:1px solid var(--line)}
+.srcprev b,.choice b,.tip b,.controls h4{font-family:var(--body);font-weight:600;letter-spacing:-.01em}
+.stepper button{font-family:var(--body);font-weight:600;border-radius:8px}
+.stepper output{font-family:var(--body);font-weight:600;font-size:20px}
+
+/* viewer */
+.viewer{border:1px solid var(--line);border-radius:12px;box-shadow:none;
+  background:linear-gradient(90deg,#dfe3e866 1px,transparent 1px) 0 0/32px 32px,linear-gradient(#dfe3e866 1px,transparent 1px) 0 0/32px 32px,var(--view)}
+.viewer .tag{transform:none;background:#fff;color:var(--muted);border:1px solid var(--line);border-radius:4px;box-shadow:none;font-size:11px;font-weight:600;padding:2px 8px}
+.zoomhint{background:#22262be6;color:#fff;border-radius:8px}
+progress{border:0;accent-color:var(--blue);height:6px;border-radius:999px}
+
+/* stats, checks, tables, notes */
+dl.stats div{border:1px solid var(--line);border-radius:8px;box-shadow:none;background:#fffffff0}
+dl.stats dt{font-size:11px;letter-spacing:.04em;color:var(--muted)}
+dl.stats dd{font-family:var(--body);font-weight:600;font-style:normal;color:var(--ink);letter-spacing:-.02em}
+.checks li::before,.checkbox .badge{transform:none;border-radius:50%}
+thead th{background:none;color:var(--muted);border-bottom:1px solid var(--line);font-weight:600}
+th,td{border-bottom:1px solid var(--line)}
+td.num{font-family:var(--body);font-weight:600}
+.log{border:1px solid var(--line);border-radius:8px}
+.gstep .n{transform:none;border-radius:4px;background:var(--bar);color:#fff;font-family:var(--body);font-weight:600;font-size:11px;padding:2px 8px}
+footer{border-top:1px solid var(--line)}
+
+@media(max-width:600px){header.top{padding:32px 20px}nav.steps button{padding:6px 10px;font-size:14px}}
+
+/* --red is the action colour here (blue); failures keep a real red */
+.pfstatus.off{color:#b42318}.pfstatus.off .light{background:#b42318}
+.checks li.fail::before,.checkbox.bad .badge{background:#b42318}
+
+/* Orange only for the buttons inside cards (Generate, Convert into blade, Download all, Set up in
+   PreForm, and the plain card buttons on hover). Everything else, picks, highlights, focus, the step
+   bar and Next, uses the blue. The fill is a deeper orange so white text stays readable (4.6:1). */
+:root{--orange:#ff5a00;--orange-btn:#cc4a00;--orange-ink:#b84100}
+:is(.card,.hud) button:not(.primary):not(.link):not(.srcprev):not(.presets>button):not(:disabled):not([aria-disabled=true]):hover,.card label:hover>.filebtn{border-color:var(--orange);color:var(--orange-ink)}
+:is(.card,.hud) button.primary{background:var(--orange-btn);color:#fff}
+:is(.card,.hud) button.primary:not(:disabled):not([aria-disabled=true]):hover{background:var(--orange-ink);color:#fff}
+#openpf{background:var(--orange-btn);box-shadow:none}
+#openpf:not(:disabled):hover{background:var(--orange-ink)}
+
+/* Notes share one design, the page's "Concept preview" tag: a tinted fill, a thin border of the same
+   hue, 4px corners and semibold text in the dark shade. Warnings are orange (the guide's notes, the
+   tip-pad warning, "needs Chrome or Edge"); errors red, checks green, plain info grey. The tag's
+   11px is raised to 13px because these are full sentences. */
+.note,.alert{border:1px solid;border-radius:4px;padding:6px 10px;font-size:13px;font-weight:600;line-height:1.45;box-shadow:none}
+.note{background:#f4f6f9;border-color:var(--line);color:var(--muted)}
+.note.warn,.alert{background:#ffeee6;border-color:#ffc5a6;color:#b84100}
+.note.bad{background:#fdecea;border-color:#f5b8b2;color:#b42318}
+.note.ok{background:#e7f4ed;border-color:#a9d8bf;color:#17734a}
+.alert{display:block}
+.alert .bang{display:none}
+.alert button.link{color:inherit;font-size:inherit;font-weight:600}
+
+/* Focused fields: one blue cue only, the border turns blue with a soft blue glow (no outline too). */
+input:focus,input:focus-visible,select:focus,select:focus-visible,textarea:focus,textarea:focus-visible{outline:none}
+input[type=text]:focus,input[type=password]:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #1565d833}
+input[type=checkbox]:focus-visible,input[type=radio]:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+label:has(>.vh:focus-visible):not(:hover) .filebtn{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px #1565d833}
+label:has(>.vh:focus-visible):hover .filebtn{outline:none}   /* hover shows orange only, not orange and blue */
+.choice:focus-within{outline:none}
+.choice:has(input:focus-visible){outline:2px solid var(--blue);outline-offset:2px}
+
+/* Original | Blade switch, as the page's switches: white pill, grey track, blue when on */
+.vswitch{border:1px solid var(--line);background:#fff;font-size:13px;padding:6px 12px}
+.vswitch .track{background:#c5ccd5}
+.vswitch input:checked+.track{background:var(--blue)}
+.vswitch:has(input:focus-visible) .track{outline:2px solid var(--blue)}
+
+/* logo and tagline: ink hub, blue blades, plain text under the title */
+.logo{filter:none;transform:none;width:88px;height:88px}
+.logo-bg{fill:#fff}.logo-blade,.logo use{fill:var(--blue)}.logo-swirl{stroke:var(--blue)}.logo-hub{fill:var(--ink)}
+header.top .titles{gap:6px}
+.tagline{margin:0;padding:0;background:none;box-shadow:none;transform:none;color:var(--muted);font-weight:500;font-size:18px}
+@media(max-width:600px){.logo{width:64px;height:64px}.tagline{font-size:15px}}
