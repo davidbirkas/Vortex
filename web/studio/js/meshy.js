@@ -22,6 +22,20 @@ async function call(method, path, body) {
   return j;
 }
 
+// Meshy makes whatever the text describes, so the user's words become only the theme of a blade:
+// the rest steers it to a flat, round, top-only disc the converter can turn into a VORTEX blade.
+// Meshy accepts at most 800 characters; the template is ~430, the theme is capped at THEME_MAX.
+export const THEME_MAX = 350;
+export function bladePrompt(theme) {
+  const t = theme.trim().replace(/\s+/g, " ").replace(/[.\s]+$/, "").slice(0, THEME_MAX);
+  return "Top-down concept of only the flat top blade layer of a battle top (Beyblade style): " +
+    "a flat circular disc with no tip, no driver, no cone and no shaft underneath. " +
+    `Theme: ${t}. ` +
+    "Aggressive contact wings and attack points around the circular rim, a central emblem of the theme, " +
+    "rotationally symmetric, shallow profile, flat underside, isolated single object on a plain white background, " +
+    "high-quality 3D asset.";
+}
+
 /**
  * Text or image to 3D, without texture, as STL. onProgress(message, fraction).
  * Resolves {bytes} or, when Meshy's file server blocks the browser download, {url} to download by hand.
@@ -30,7 +44,7 @@ export async function generate({ mode, prompt, imageDataUri }, onProgress = () =
   const body = { should_texture: false, target_formats: ["stl"] };
   let path;
   if (mode === "image") { path = "/openapi/v2/image-to-3d"; body.image_url = imageDataUri; }
-  else { path = "/openapi/v2/text-to-3d"; body.prompt = prompt.slice(0, 800); }
+  else { path = "/openapi/v2/text-to-3d"; body.prompt = bladePrompt(prompt).slice(0, 800); }
   onProgress("Sending the request to Meshy", 0.02);
   const task = await call("POST", path, body);
   const id = task.id || task.result;

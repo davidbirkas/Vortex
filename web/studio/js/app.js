@@ -449,7 +449,7 @@ $("#generate").onclick = async () => {
   $("#mlink").hidden = true;
   if (!meshy.getKey()) { st.textContent = "Save your Meshy API key first."; $("#mkey").focus(); return; }
   let prompt = $("#prompt").value.trim(), imageDataUri = null;
-  if (mode === "text") { if (!prompt) { st.textContent = "Describe the top first."; return; } if ($("#hint").checked) prompt += ", round battle-top blade, flat back, seen from above"; }
+  if (mode === "text") { if (!prompt) { st.textContent = "Describe the top first."; return; } }   // meshy.generate wraps it in the blade prompt
   else {
     const f = $("#mimage").files[0]; if (!f) { st.textContent = "Choose an image first."; return; }
     imageDataUri = await new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(f); });
