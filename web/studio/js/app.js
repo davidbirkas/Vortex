@@ -111,6 +111,8 @@ function renderSources() {
       : m.blade ? `Converted: ${m.blade.label}, ~${fmt(m.blade.mass)} g`
       : m.failed ? "Conversion failed"
       : `${m.triangles.toLocaleString()} triangles, not converted yet`;
+    // the Meshy tile hides its caption, so screen readers get the same words as a label
+    if (m) b.setAttribute("aria-label", `${m.filename}: ${b.querySelector("small").textContent}`); else b.removeAttribute("aria-label");
   }
 }
 for (const slot of SLOTS) $(`#prev-${slot}`).onclick = () => selectModel(slot);

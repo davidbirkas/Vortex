@@ -258,6 +258,12 @@ dl.stats dd{font-style:normal;color:var(--ink)}
 /* Blade step: a source row is its controls, with a square preview of its mesh on the right.
    --prev (set by app.js) is the height of the Meshy row's controls, so both previews match it. */
 .card.source{grid-template-columns:minmax(0,1fr) var(--prev,230px);gap:22px;align-items:start}
+/* Meshy card: the Generate button is last and only as wide as its text; the columns meet at the bottom,
+   so its bottom lines up with the preview's. The preview has no caption strip here. */
+#meshyCard{align-items:end}
+#generate{justify-self:start}
+#mstatus:empty{display:none}
+#prev-meshy .cap{display:none}
 .card.source>.controls:has(>.drop){align-self:stretch;grid-template-rows:minmax(0,1fr)}   /* the drop area takes the row's spare height */
 .drop{align-content:center}
 .srcprev{position:relative;display:block;width:var(--prev,230px);height:var(--prev,230px);padding:0;overflow:hidden;text-align:left;background:#fffdf7;font-weight:400}
@@ -365,9 +371,9 @@ dl.stats dd{font-style:normal;color:var(--ink)}
         <label class="field"><span>Meshy API key</span>
           <span class="inline keyrow"><input type="password" id="mkey" autocomplete="off" placeholder="msy_…"><button type="button" id="savekey">Save key</button><button type="button" id="forgetkey">Forget</button></span>
           <small class="hint"><span id="keystate"></span> Get a key at meshy.ai under API settings. It stays in this browser and is sent only to Meshy. Each generation uses Meshy API credits.</small></label>
-        <button class="primary" id="generate">Generate</button>
         <span class="small muted" id="mstatus" role="status"></span>
         <a id="mlink" class="small" hidden target="_blank" rel="noopener"></a>
+        <button class="primary" id="generate">Generate</button>
       </div>
       <div class="prevwrap">
         <button type="button" class="srcprev" id="prev-meshy" data-slot="meshy" aria-pressed="false" disabled title="Show this model and its blade">
