@@ -259,11 +259,11 @@ dl.stats dd{font-style:normal;color:var(--ink)}
    --prev (set by app.js) is the height of the Meshy row's controls, so both previews match it. */
 .card.source{grid-template-columns:minmax(0,1fr) var(--prev,230px);gap:22px;align-items:start}
 /* Meshy card: the Generate button is last and only as wide as its text; the columns meet at the bottom,
-   so its bottom lines up with the preview's. The preview has no caption strip here. */
+   so its bottom lines up with the preview's. */
 #meshyCard{align-items:end}
 #generate{justify-self:start}
 #mstatus:empty{display:none}
-#prev-meshy .cap{display:none}
+.srcprev>.cap.cap{display:none}   /* neither preview has a caption strip; the tile's label carries the name for screen readers */
 .card.source>.controls:has(>.drop){align-self:stretch;grid-template-rows:minmax(0,1fr)}   /* the drop area takes the row's spare height */
 .drop{align-content:center}
 .srcprev{position:relative;display:block;width:var(--prev,230px);height:var(--prev,230px);padding:0;overflow:hidden;text-align:left;background:#fffdf7;font-weight:400}
