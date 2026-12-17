@@ -1,7 +1,5 @@
 // VORTEX Studio: page logic.
-import opentype from "https://cdn.jsdelivr.net/npm/opentype.js@1.3.4/dist/opentype.module.js";
 import { readSTL, weld, massProps } from "./mesh.js";
-import { labelContours } from "./label.js";
 import { Viewer } from "./viewer.js";
 import { PRESETS, RINGS, TIPS, PRINTERS, printerOf, printConfig, materialsFor, setCatalog, um, defaultKit, printList, buyList, guideSteps, migrateKit } from "./kit.js";
 import * as meshy from "./meshy.js";
@@ -93,10 +91,11 @@ const guessText = (g) => (g.confident
   ? `The art seems to face ${g.up.toUpperCase()}: the other side is flat. Check the preview.`
   : `Not sure which side is the art; ${g.up.toUpperCase()} is a guess. Check the preview and change it if the back is up.`)
   + (g.axis !== "z" ? " The model stands on its edge; it will be laid flat." : "");
-// The name engraved under the blade comes from the file name or Meshy description (nameFrom); there's no field for it.
-let engraveName = "";
-const readOpts = () => ({ name: engraveName, up: $("#up").value, rot: $("#rot").value, mirror: $("#mirror").checked });
-function writeOpts(o) { engraveName = o.name; $("#up").value = o.up; $("#rot").value = o.rot; $("#rotv").textContent = o.rot + "°"; $("#mirror").checked = o.mirror; }
+// The blade's name (for its file and the summary) comes from the file name or Meshy description (nameFrom).
+// Nothing is engraved under the blade any more.
+let bladeName = "";
+const readOpts = () => ({ name: bladeName, up: $("#up").value, rot: $("#rot").value, mirror: $("#mirror").checked });
+function writeOpts(o) { bladeName = o.name; $("#up").value = o.up; $("#rot").value = o.rot; $("#rotv").textContent = o.rot + "°"; $("#mirror").checked = o.mirror; }
 function saveCurrent() { const m = current(); if (m) { m.opts = readOpts(); if (!m.converting) m.status = $("#cstatus").textContent; } }
 const failNote = (msg) => el("div", { className: "note bad", textContent: "Conversion failed: " + msg +
   (/closed solid/.test(msg) ? ". The model has holes or loose surfaces. Download it from Meshy again as STL, or remesh it in Meshy first." : "") });
@@ -226,8 +225,7 @@ $("#convert").onclick = async () => {
   state.blade = null; busy = "converting"; updateNext(); renderSources(); syncSwitch();
   try {
     const name = m.opts.name.trim() || "MY BLADE";
-    const label = state.font ? labelContours(state.font, name) : null;
-    const r = await call("convert", { slot, opts: { up: m.opts.up, rotate: +m.opts.rot, mirror: m.opts.mirror, label } }, [],
+    const r = await call("convert", { slot, opts: { up: m.opts.up, rotate: +m.opts.rot, mirror: m.opts.mirror, label: null } }, [],   // no engraved name
       (msg, f) => { if (here()) { st.textContent = msg + "…"; prog.value = f; } });
     console.info(`[VORTEX converter] ${name}\n` + r.log.join("\n") + `\n${r.report.sourceFaces.toLocaleString()} → ${r.report.faces.toLocaleString()} triangles`);
     const soup = readSTL(r.stl);
@@ -556,7 +554,6 @@ go(fromHash() || "blade");
 loadPreset(PRESETS[0], { navigate: false });   // the first finished blade is selected to start with
 window.addEventListener("hashchange", () => { const s = fromHash(); if (s && $(`#step-${s}`).hidden) go(s); });
 fetch("assets/materials.json").then((r) => r.json()).then((c) => { setCatalog(c); if (!$("#step-print").hidden) renderPrint(); }).catch(() => {});
-fetch("assets/font/LiberationSans-Bold.ttf").then((r) => r.arrayBuffer()).then((b) => { state.font = opentype.parse(b); }).catch(() => {});
 (async () => { try { state.downloads = window.claude?.use ? await window.claude.use("downloads") : null; } catch { state.downloads = null; } })();
 setupPreform().catch(() => {});
 

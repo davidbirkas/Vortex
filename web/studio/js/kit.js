@@ -186,7 +186,7 @@ export function guideSteps(kit) {
     ], note: "The blade's underside and the ring press against each other. A warped face tilts the top and makes it wobble." }
     : { section: "Prepare", title: "Remove supports and sand the support faces", img: "prep_top.png", text: [
       "Clip the supports close with flush cutters, then sand the marks flat with the paper on a flat block.",
-      "Sculpted blades: the flat underside (the side with the engraved name). Striker, Bastion, Halo and Fang: the top face. Ring: the underside.",
+      "Sculpted blades: the flat underside. Striker, Bastion, Halo and Fang: the top face. Ring: the underside.",
     ], note: "The blade's underside and the ring press against each other. A raised mark tilts the top and makes it wobble." });
   S.push({ section: "Prepare", title: "Check the fit surfaces", img: kit.launcher ? "prep_body.png" : null, text: [
     "Scrape stray marks off (don't sand): the three keys on the blade's hub and the ring's notches; the inside of the hub; the three openings in the blade's top and the pockets under them; the tip's plug, fingers and tabs.",
