@@ -158,3 +158,9 @@ header.top .titles{gap:6px}
 /* "Original STL" download over the Meshy preview: a small white button, orange on hover like the other card buttons */
 .dlorig{background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 1px 2px #1b1f2414;font:500 12px var(--body);padding:4px 10px 4px 8px;transition:border-color .15s,color .15s}
 .dlorig:hover{background:#fff;border-color:var(--orange);color:var(--orange-ink)}
+
+/* "replace the current model?" dialog: a white panel like the cards */
+dialog.confirm{border:1px solid var(--line);border-radius:12px;box-shadow:0 20px 50px #1b1f2433}
+dialog.confirm::backdrop{background:#1b1f2459}
+dialog.confirm h3{font-family:var(--display);font-weight:600}
+dialog.confirm p{color:var(--muted)}

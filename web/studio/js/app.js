@@ -457,6 +457,16 @@ function genProgress(f, what) {
   g.querySelector(".what").textContent = what || "";
 }
 let originalUrl = null;   // blob: link to the model exactly as Meshy made it
+let originalSaved = true;   // false from a generation until its "Original STL" is downloaded
+$("#mdl").addEventListener("click", () => { originalSaved = true; });
+// Ask before a new generation replaces a Meshy model that was never downloaded. Esc or a click outside = keep it.
+function confirmReplace() {
+  const d = $("#mreplace");
+  d.returnValue = "";
+  d.onclick = (e) => { if (e.target === d) d.close("keep"); };   // the backdrop
+  d.showModal();
+  return new Promise((res) => d.addEventListener("close", () => res(d.returnValue === "replace"), { once: true }));
+}
 $("#generate").onclick = async () => {
   const mode = document.querySelector("input[name=mmode]:checked").value, st = $("#mstatus"), link = $("#mlink"), dl = $("#mdl");
   link.hidden = true;
@@ -467,6 +477,7 @@ $("#generate").onclick = async () => {
     const f = $("#mimage").files[0]; if (!f) { st.textContent = "Choose an image first."; return; }
     imageDataUri = await new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(f); });
   }
+  if (models.meshy && originalUrl && !originalSaved && !(await confirmReplace())) return;
   $("#generate").disabled = true; st.textContent = ""; dl.hidden = true; genProgress(0, "Sending the request to Meshy");
   try {
     const r = await meshy.generate({ mode, prompt, imageDataUri }, (m, f) => genProgress(f, m));
@@ -477,6 +488,7 @@ $("#generate").onclick = async () => {
       originalUrl = URL.createObjectURL(new Blob([r.bytes], { type: "model/stl" }));
       await loadArt(r.bytes, name, "meshy");
       Object.assign(dl, { href: originalUrl, download: name, hidden: false });   // over the preview tile
+      originalSaved = false;
     } else {
       originalUrl = null;
       st.textContent = "Meshy's file server doesn't let this page download the model. Download it with the link, then drop it on the upload box.";
