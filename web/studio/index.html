@@ -114,6 +114,7 @@ h3.brand{display:flex;align-items:center;gap:10px}h3.brand img{width:30px;height
 .matgrid>span{font-size:14px;font-weight:600}
 .note{font-size:14px;font-weight:500;border:2px solid var(--edge);border-radius:var(--r);padding:10px 12px;background:var(--panel2)}
 .note.warn{background:var(--warn-soft)}.note.ok{background:var(--ok-soft)}.note.bad{background:var(--red-soft);border-color:var(--red)}
+.note,.alert{width:fit-content;max-width:100%;justify-self:start;box-sizing:border-box}   /* the frame hugs its text (long notes still wrap), not the full column */
 
 /* the 3D viewer: an arena with speed lines */
 .bench{display:grid;gap:10px}
