@@ -394,6 +394,7 @@ function renderPrint() {
     el("td", { textContent: r.mass ? "~" + fmt(r.mass) + " g" : "–" }))));
   $("#dlhint").textContent = settingsText(cfg, R).join(" ");
   $("#dlblade").disabled = !state.blade;
+  prepack();   // pack the kit for PreForm in the background (on this computer only)
 }
 $("#padWarnKit").onclick = () => go("kit");
 $("#toBuild").onclick = () => go("build");
@@ -539,44 +540,77 @@ async function checkPreform() {
   return pf;
 }
 function setupPreform() { checkPreform(); setInterval(() => { if (!document.hidden) checkPreform(); }, 15000); }
-let pfRun = null;   // the kit waiting for its Open in PreForm click: {jobs, kit, known, abort}
+// The kit is packed on this computer whenever the Print step changes (nothing is uploaded then), so the
+// Set up click only has to upload it and can open PreForm while the browser still counts the click.
+let packed = null;   // {sig, promise} for the current kit
+function kitPlan() {
+  if (!state.blade) return null;
+  const slug = state.blade.id.replace(/[^a-z0-9]+/gi, "_").toLowerCase() || "blade", bladePart = `blade_${slug}`;
+  const jobs = preform.jobsFor(rows(), printConfig(state.kit), slug, bladePart);
+  const sig = JSON.stringify([jobs.map((j) => [j.machine, j.material, j.layer, j.parts]), state.blade.id, state.blade.bytes?.length]);
+  return { slug, bladePart, jobs, sig };
+}
+function packFor(plan) {
+  if (packed?.sig === plan.sig) return packed.promise;
+  const files = {};
+  for (const n of new Set(plan.jobs.flatMap((j) => j.parts))) files[n] = n === plan.bladePart ? async () => state.blade.bytes : () => fetchMesh(`assets/parts/${n}.stl`);
+  const promise = preform.packKit(plan.jobs, files, `vortex_${plan.slug}`);
+  packed = { sig: plan.sig, promise };
+  promise.catch(() => { if (packed?.promise === promise) packed = null; });
+  return promise;
+}
+let prepackTimer = 0;
+function prepack() {
+  clearTimeout(prepackTimer);
+  prepackTimer = setTimeout(() => { if (!$("#step-print").hidden) { const p = kitPlan(); if (p) packFor(p).catch(() => {}); } }, 700);
+}
+let pfRun = null;   // the kit sent to PreForm: {jobs, kit, known, abort}
+const pfAdd = (m) => { const log = $("#pflog"); log.textContent += m + "\n"; log.scrollTop = log.scrollHeight; };
 $("#openpf").onclick = async () => {
   const log = $("#pflog"), link = $("#pflink"); log.hidden = false; log.textContent = "";
-  const add = (m) => { log.textContent += m + "\n"; log.scrollTop = log.scrollHeight; };
-  if (!state.blade) { add("Add a blade first (step 1)."); return; }
+  const plan = kitPlan();
+  if (!plan) { pfAdd("Add a blade first (step 1)."); return; }
   pfRun?.abort.abort(); pfRun = null; link.hidden = true;
   $("#openpf").disabled = true;
   try {
     const pf = await checkPreform();
     if (!pf) throw new Error("PreForm isn't running. Start PreForm on this computer, then try again.");
     if (!pf.v1) throw new Error(`PreForm ${pf.version} is too old: update to PreForm 3.67 or later.`);
-    const slug = state.blade.id.replace(/[^a-z0-9]+/gi, "_").toLowerCase() || "blade", bladePart = `blade_${slug}`;
-    const jobs = preform.jobsFor(rows(), printConfig(state.kit), slug, bladePart);
-    const files = {};
-    for (const n of new Set(jobs.flatMap((j) => j.parts))) files[n] = n === bladePart ? async () => state.blade.bytes : () => fetchMesh(`assets/parts/${n}.stl`);
-    const kit = await preform.prepareKit(jobs, files, `vortex_${slug}.3mf`, add);
-    pfRun = { jobs, kit, known: await preform.knownModels(), abort: new AbortController() };
-    Object.assign(link, { href: kit.link, hidden: false });
-    add(`Ready. Click Open in PreForm: your browser asks to open PreForm, then PreForm asks to download ${kit.name} from ${new URL(kit.url).host}. Click Download. If PreForm asks whether to keep the parts separate, either answer works.`);
-    link.focus();
-  } catch (e) { add("Stopped: " + e.message); } finally { $("#openpf").disabled = false; }
+    const known = preform.knownModels();   // what's open in PreForm now, so the kit's model stands out
+    if (packed?.sig !== plan.sig) pfAdd("Packing the kit…");
+    const kit = await packFor(plan);
+    pfAdd(`Uploading ${(kit.blob.size / 1e6).toFixed(1)} MB…`);
+    const up = await preform.uploadKit(kit);
+    const run = { jobs: plan.jobs, kit: { ...kit, ...up }, known: await known, abort: new AbortController() };
+    pfRun = run; link.href = up.link;
+    const host = new URL(up.url).host;
+    if (navigator.userActivation?.isActive !== false) {   // still within the click: open PreForm now
+      location.href = up.link;
+      pfAdd(`Opening PreForm. Allow it if your browser asks, then click Download in PreForm (${up.name} from ${host}).`);
+      Object.assign(link, { hidden: false, textContent: "" }); link.append(Object.assign(document.createElement("img"), { src: "assets/brand/formlabs-mark.png", alt: "", width: 28, height: 19 }), "Open in PreForm again");
+      watchPreform(run);
+    } else {
+      link.hidden = false; link.focus();
+      pfAdd(`Ready. Click Open in PreForm, then click Download in PreForm (${up.name} from ${host}).`);
+    }
+  } catch (e) { pfAdd("Stopped: " + e.message); } finally { $("#openpf").disabled = false; }
 };
-$("#pflink").addEventListener("click", async () => {   // the browser follows the preform:// link; meanwhile, watch PreForm
-  const run = pfRun; if (!run || run.started) return;
+$("#pflink").addEventListener("click", () => { if (pfRun && !pfRun.started) watchPreform(pfRun); });   // the browser follows the preform:// link
+async function watchPreform(run) {
+  if (run.started) return;
   run.started = true;
-  const log = $("#pflog"), add = (m) => { log.textContent += m + "\n"; log.scrollTop = log.scrollHeight; };
-  add("Waiting for PreForm…");
+  pfAdd("Waiting for PreForm…");
   try {
-    const models = await preform.waitForKit(run.kit.parts, run.known, { placed: run.kit.placed, signal: run.abort.signal, log: add });
+    const models = await preform.waitForKit(run.kit.parts, run.known, { placed: run.kit.placed, stem: run.kit.stem, signal: run.abort.signal, log: pfAdd });
     $("#pflink").hidden = true;
-    const res = await preform.arrangeKit(run.jobs, models, add);
+    const res = await preform.arrangeKit(run.jobs, models, pfAdd);
     const n = res.plates.length;
-    add(`Done: ${n} build${n > 1 ? "s" : ""} in PreForm, each in its own tab. Save or print them from PreForm.`);
+    pfAdd(`Done: ${n} build${n > 1 ? "s" : ""} in PreForm, each in its own tab. Save or print them from PreForm.`);
     const other = rows().filter((r) => r.job === "other");
-    if (other.length) add(`Not included: ${other.map((r) => `${r.qty} × ${r.label}`).join(", ")} (needs a resin printer).`);
+    if (other.length) pfAdd(`Not included: ${other.map((r) => `${r.qty} × ${r.label}`).join(", ")} (needs a resin printer).`);
     if (pfRun === run) pfRun = null;
-  } catch (e) { add("Stopped: " + e.message); run.started = false; }
-});
+  } catch (e) { pfAdd("Stopped: " + e.message); run.started = false; }
+}
 
 // ------------------------------------------------------------------ boot
 renderKit();

@@ -91,24 +91,26 @@ async function allModels() {
   return out;
 }
 
-// ------------------------------------------------------------------ 1. pack and upload
+// ------------------------------------------------------------------ 1. pack (locally), then upload
 /**
- * Packs every part of every job into one 3MF and uploads it. files: {part: () => Promise<Uint8Array>} (binary STL).
- * Resolves {link (preform://…), url, name, size, parts}.
+ * Packs every part of every job into one 3MF, on this computer (nothing leaves it yet).
+ * files: {part: () => Promise<Uint8Array>} (binary STL). Resolves {blob, placed, parts (counts), stem}.
  */
-export async function prepareKit(jobs, files, fileName, log = () => {}) {
+export async function packKit(jobs, files, stem) {
   const counts = new Map();
   for (const j of jobs) for (const p of j.parts) counts.set(p, (counts.get(p) || 0) + 1);
-  const total = [...counts.values()].reduce((a, b) => a + b, 0);
-  log(`Packing ${total} part${total > 1 ? "s" : ""} into one 3MF…`);
   const parts = [];
   for (const [name, count] of counts) parts.push({ name, count, stl: await files[name]() });
-  const { blob, placed } = await make3mf(parts);
-  log(`Uploading ${(blob.size / 1e6).toFixed(1)} MB…`);
-  const r = await fetch(HANDOFF, { method: "POST", headers: { "X-File-Name": fileName }, body: blob });
+  const { blob, placed } = await make3mf(parts, stem);
+  return { blob, placed, parts: counts, stem };
+}
+/** Uploads a packed kit to the relay (kept an hour). Resolves {url, link (preform://…), name, size}. */
+export async function uploadKit(packed) {
+  const name = `${packed.stem}.3mf`;
+  const r = await fetch(HANDOFF, { method: "POST", headers: { "X-File-Name": name }, body: packed.blob });
   if (!r.ok) throw new Error(`The upload failed: ${(await r.text()) || `HTTP ${r.status}`}`);
   const { url } = await r.json();
-  return { url, link: "preform://open?file=" + encodeURIComponent(url), name: fileName, size: blob.size, parts: counts, placed };
+  return { url, link: "preform://open?file=" + encodeURIComponent(url), name, size: packed.blob.size };
 }
 
 // ------------------------------------------------------------------ 2. wait for PreForm to import it
@@ -122,7 +124,7 @@ export async function knownModels() { return new Set((await allModels()).map((m)
  * nearest to it in the file (`placed`: [{part, x, y}]; splitting keeps X/Y, only Z snaps to the platform).
  * Resolves [{base, scene, id, name, part}]; rejects after `timeout` ms or when cancelled (signal).
  */
-export async function waitForKit(counts, known, { placed = [], timeout = 5 * 60e3, signal, log = () => {} } = {}) {
+export async function waitForKit(counts, known, { placed = [], stem = "", timeout = 5 * 60e3, signal, log = () => {} } = {}) {
   const names = [...counts.keys()].sort((a, b) => b.length - a.length);   // longest first: driver_flat_gear before driver_flat
   const partOf = (n) => names.find((p) => n === p || n.startsWith(p + " ") || n.startsWith(p + "_") || n.startsWith(p + "(") || n.startsWith(p + "."));
   const total = [...counts.values()].reduce((a, b) => a + b, 0), t0 = Date.now();
@@ -133,6 +135,9 @@ export async function waitForKit(counts, known, { placed = [], timeout = 5 * 60e
     const named = fresh.map((m) => ({ ...m, part: partOf(m.name || "") })).filter((m) => m.part);
     if (named.length !== seen && named.length) { log(`  ${named.length} of ${total} parts are in PreForm…`); seen = named.length; }
     if (named.length >= total) { BASE = named[0].base; return named; }   // set up in the PreForm that received the kit
+    // the kit is packed as one object: split it as soon as it's there
+    const whole = fresh.filter((m) => stem && (m.name || "").startsWith(stem));
+    if (whole.length && placed.length >= total) return splitKit(whole, known, placed, log);
     // something arrived but fewer models than parts, and nothing has changed for a few seconds: it came in as one model
     const sig = fresh.map((m) => m.id).sort().join();
     steady = fresh.length && sig === lastSig ? steady + 1 : 0; lastSig = sig;
@@ -148,7 +153,7 @@ export async function waitForKit(counts, known, { placed = [], timeout = 5 * 60e
 // the part placed nearest to it. Positions are compared from the kit's lower-left corner, so it doesn't
 // matter where PreForm put the kit on the platform.
 async function splitKit(fresh, known, placed, log) {
-  log("  PreForm kept the parts together; splitting them…");
+  log(`  The kit is in PreForm; splitting it into ${placed.length} part${placed.length > 1 ? "s" : ""}…`);
   const base = fresh[0].base;
   const byScene = new Map();
   for (const m of fresh) byScene.set(m.scene, [...(byScene.get(m.scene) || []), m.id]);
