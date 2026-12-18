@@ -218,6 +218,7 @@ table.list col.qty{width:64px}table.list col.name{width:40%}table.list col.mass{
 .gstep .body{display:grid;gap:8px;align-content:start}
 details summary{cursor:pointer;color:var(--muted);font-size:14px}
 footer{border-top:3px solid var(--edge);padding-block:16px 40px;color:var(--muted);font-size:13px}
+footer a{color:inherit;text-decoration:underline}footer a:hover{color:var(--ink)}
 
 @media(max-width:900px){.cards{grid-template-columns:minmax(0,1fr)}.stage{display:contents}.bench{display:flex;flex-direction:column}#viewer{order:1}#hud{order:2}.stage>.viewer{position:relative;height:52vh;min-height:300px}.hud{width:auto;margin:16px 0 0;justify-self:stretch}header.top::after{width:24%}}
 @media(max-width:600px){.launcher{grid-template-columns:minmax(0,1fr)}.matgrid{grid-template-columns:minmax(0,1fr)}.cards2{grid-template-columns:minmax(0,1fr)}
@@ -556,7 +557,7 @@ dialog.confirm .actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap
     <div class="guide" id="guide"></div>
   </section>
 
-  <footer>VORTEX Studio runs the same blade rules as the project's CAD scripts: the launcher openings, hub, lip and tip socket are cut into your art, the top is balanced on its spin axis, and every blade is checked against the rings and tips. Geometry by manifold-3d and meshoptimizer. Not compatible with official Beyblade parts.</footer>
+  <footer>Not affiliated with Beyblade (Takara Tomy). Built with three.js, manifold-3d and meshoptimizer. Source on <a href="https://github.com/davidbirkas/Vortex" target="_blank" rel="noopener">GitHub</a>.</footer>
 </div>
 
 <!-- asked before a new Meshy generation replaces a model that was never downloaded (outside the cards: not a card button) -->
