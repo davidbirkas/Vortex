@@ -388,11 +388,10 @@ function renderPrint() {
   radioCards($("#printers"), "printer", PRINTERS, k.printer, (id) => { k.printer = id; saveKit(); renderPrint(); },
     (p) => `${p.tech === "sls" ? "SLS powder. Build volume" : "Resin. Build plate"} ${p.plate}.${p.note ? " " + p.note : ""}`);
   renderMaterials();
-  const R = rows(), cfg = printConfig(k);
+  const R = rows();
   $("#ptable tbody").replaceChildren(...R.map((r) => el("tr", {},
     el("td", { className: "num", textContent: r.qty }), el("td", { textContent: r.label }),
     el("td", { textContent: r.mass ? "~" + fmt(r.mass) + " g" : "–" }))));
-  $("#dlhint").textContent = settingsText(cfg, R).join(" ");
   $("#dlblade").disabled = !state.blade;
   prepack();   // pack the kit for PreForm in the background (on this computer only)
 }
