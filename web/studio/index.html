@@ -123,11 +123,32 @@ h3.brand{display:flex;align-items:center;gap:10px}h3.brand img{width:30px;height
    the viewer still turns the model; the 3D view is shifted left so the HUD doesn't cover it. */
 .stage{position:relative;display:grid;min-height:min(62vh,560px)}
 .stage>.viewer{position:absolute;inset:0;height:auto;min-height:0}
-.hud{position:relative;z-index:1;justify-self:end;align-self:start;width:min(460px,46%);padding:18px;display:grid;gap:10px}
-.hud .controls{gap:10px}
+/* the convert controls: one panel over the 3D view, in sections (heading + action, label | value rows),
+   after the sample page's side panel */
+.hud{position:relative;z-index:1;justify-self:end;align-self:start;width:min(420px,44%);margin:16px;display:grid;background:var(--panel);border:2px solid var(--edge);border-radius:var(--r);box-shadow:var(--pop);overflow:hidden}
 .hud:not(:has(>:not([hidden]))){display:none}
-.hud,.hud *{pointer-events:none}
-.hud :is(input,select,textarea,button,label,a,summary){pointer-events:auto}
+.hudsec{display:grid;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);margin-bottom:-1px}
+.hudsec:has(>#notes:empty),.hudsec[hidden]{display:none}
+.hud .controls{gap:10px}
+.sechead{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.sechead h4{margin:0;font:700 11px var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.sechead .link{font-size:12px;font-weight:600}
+.ctl{display:grid;gap:6px}
+.ctlrow{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:600}
+.ctlrow select{width:auto;min-width:0;max-width:60%}
+.ctlrow output{font-family:var(--mono);font-size:13px;font-weight:500;color:var(--muted)}
+.ctl .hint{margin:0}
+.sw{cursor:pointer;user-select:none}
+.sw input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.sw .track{position:relative;flex:none;width:36px;height:20px;border-radius:999px;background:#2b211840;transition:background-color .15s}
+.sw .track::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0004;transition:transform .15s}
+.sw input:checked+.track{background:var(--red)}
+.sw input:checked+.track::after{transform:translateX(16px)}
+.sw input:focus-visible+.track{outline:3px solid var(--blue);outline-offset:2px}
+dl.summary{margin:0}
+dl.summary div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+dl.summary div:last-child{border-bottom:0}
+dl.summary dd{margin:0;font-family:var(--mono);font-weight:500;font-variant-numeric:tabular-nums}
 .viewer{position:relative;height:min(62vh,560px);min-height:340px;border:3px solid var(--edge);border-radius:var(--r);box-shadow:var(--pop);overflow:hidden;
   background:repeating-conic-gradient(from 0deg at 50% 52%,#15131b0d 0 1.2deg,transparent 1.2deg 6deg),radial-gradient(circle at 50% 52%,#ffffff 0 28%,#efe9dc 72%,#ddd4c2)}
 .viewer canvas{display:block;width:100%;height:100%}
@@ -164,10 +185,6 @@ progress{width:100%;height:12px;accent-color:var(--red);border:2px solid var(--e
 .checkbox .badge{flex:none;display:inline-grid;place-items:center;width:20px;height:20px;background:var(--ok);color:#fff;font-weight:700;font-size:12px;transform:skewX(var(--skew)) translateY(3px)}
 .checkbox.bad .badge{background:var(--red)}
 .checkbox .checks{margin-top:10px;font-size:13px}
-dl.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0}
-dl.stats div{background:var(--panel);border:2px solid var(--edge);border-radius:var(--r);padding:8px 10px;box-shadow:var(--pop-s)}
-dl.stats dt{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-dl.stats dd{margin:0;font-family:var(--display);font-size:clamp(17px,1.6vw,22px);white-space:nowrap;letter-spacing:-.01em;font-style:italic;color:var(--red-ink);font-variant-numeric:tabular-nums}
 
 .choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
 .choice{position:relative;display:grid;gap:2px;background:var(--panel);border:2px solid var(--edge);border-radius:var(--r);padding:10px 12px;cursor:pointer;box-shadow:var(--pop-s)}
@@ -203,9 +220,9 @@ table.list col.qty{width:64px}table.list col.name{width:40%}table.list col.mass{
 details summary{cursor:pointer;color:var(--muted);font-size:14px}
 footer{border-top:3px solid var(--edge);padding-block:16px 40px;color:var(--muted);font-size:13px}
 
-@media(max-width:900px){.cards{grid-template-columns:minmax(0,1fr)}.stage{display:contents}.bench{display:flex;flex-direction:column}#viewer{order:1}#hud{order:2}.stage>.viewer{position:relative;height:52vh;min-height:300px}.hud{width:auto;padding:18px 0 0}.hud,.hud *{pointer-events:auto}header.top::after{width:24%}}
+@media(max-width:900px){.cards{grid-template-columns:minmax(0,1fr)}.stage{display:contents}.bench{display:flex;flex-direction:column}#viewer{order:1}#hud{order:2}.stage>.viewer{position:relative;height:52vh;min-height:300px}.hud{width:auto;margin:16px 0 0;justify-self:stretch}header.top::after{width:24%}}
 @media(max-width:600px){.launcher{grid-template-columns:minmax(0,1fr)}.matgrid{grid-template-columns:minmax(0,1fr)}.cards2{grid-template-columns:minmax(0,1fr)}
-  h1{font-size:30px}header.top{padding:18px 18px 24px}header.top::after{width:16%}.gstep{grid-template-columns:minmax(0,1fr)}dl.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.row2{grid-template-columns:minmax(0,1fr)}
+  h1{font-size:30px}header.top{padding:18px 18px 24px}header.top::after{width:16%}.gstep{grid-template-columns:minmax(0,1fr)}.row2{grid-template-columns:minmax(0,1fr)}
   nav.steps button{padding:6px 12px;font-size:16px}}
 @media(prefers-reduced-motion:no-preference){section.step:not([hidden]){animation:in .22s cubic-bezier(.2,.9,.3,1.2)}@keyframes in{from{opacity:0;transform:translateX(14px)}}}
 /* ---- Kit Box */
@@ -248,8 +265,6 @@ nav.steps button[aria-current=step] b{background:var(--red);color:#fff}
 .viewer{border:0;background:radial-gradient(circle at 50% 50%,#fbf7ee 0 30%,#eadcc0 75%)}
 .viewer .tag{background:#fbf7ee;color:var(--ink);box-shadow:0 1px 2px #0003;transform:rotate(-1.5deg)}
 thead th{background:none;color:var(--muted);border-bottom:2px dashed #2b211866}
-dl.stats div{border:1px solid #2b211833}
-dl.stats dd{font-style:normal;color:var(--ink)}
 .drop{border:2px dashed #2b211866;background:#f6efe0}
 .choice,.tip{border:1px solid #2b211833;box-shadow:0 1px 1px #2b211822}
 .choice:has(input:checked),.tip:has(output:not(:empty):not([data-n="0"])){border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
@@ -418,28 +433,43 @@ dialog.confirm .actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap
           </div>
         </div>
         <div class="hud" id="hud">
-        <div id="convertPanel" class="controls" hidden>
-          <div class="row2">
-            <label class="field"><span>Art faces</span>
-              <select id="up"><option value="+z">+Z (up)</option><option value="-z">−Z</option><option value="+y">+Y</option><option value="-y">−Y</option><option value="+x">+X</option><option value="-x">−X</option></select>
-              <small class="hint">The side with the artwork; it ends up on top.</small></label>
-            <label class="field"><span>Rotate <output id="rotv">0°</output></span><input type="range" id="rot" min="0" max="345" step="15" value="0">
-              <small class="hint">Turns the art relative to the launcher openings.</small></label>
+        <!-- sections like the sample page's side panel: small heading (+ action on its right), label | value rows -->
+        <div id="convertPanel" hidden>
+          <div class="hudsec">
+            <div class="sechead"><h4>Orientation</h4><button type="button" class="link" id="optReset" title="Back to the guessed art side, no rotation, no mirror">↺ Reset</button></div>
+            <div class="ctl">
+              <div class="ctlrow"><label for="up" title="The side with the artwork; it ends up on top.">Art faces</label>
+                <select id="up"><option value="+z">+Z (up)</option><option value="-z">−Z</option><option value="+y">+Y</option><option value="-y">−Y</option><option value="+x">+X</option><option value="-x">−X</option></select></div>
+              <small class="hint" id="guess"></small>
+            </div>
+            <div class="ctl">
+              <div class="ctlrow"><label for="rot">Rotate</label><output id="rotv" for="rot">0°</output></div>
+              <input type="range" id="rot" min="0" max="345" step="15" value="0">
+              <small class="hint">Turns the art relative to the launcher openings.</small>
+            </div>
+            <div class="ctl">
+              <label class="ctlrow sw"><span>Mirror</span><input type="checkbox" role="switch" id="mirror"><span class="track" aria-hidden="true"></span></label>
+              <small class="hint">Flips the art left to right, so the teeth face the other way.</small>
+            </div>
+            <button class="primary" id="convert">Convert into blade</button>
+            <progress id="cprog" value="0" max="1" hidden></progress>
+            <span class="small muted" id="cstatus"></span>
           </div>
-          <span class="small muted" id="guess"></span>
-          <label class="inline small"><input type="checkbox" id="mirror"> <span>Mirror <small class="hint">Flips the art left to right, so the teeth face the other way.</small></span></label>
-          <button class="primary" id="convert">Convert into blade</button>
-          <progress id="cprog" value="0" max="1" hidden></progress>
-          <span class="small muted" id="cstatus"></span>
         </div>
-        <div id="result" class="controls" hidden>
-          <dl class="stats">
-            <div><dt>Mass</dt><dd id="smass">–</dd></div>
-            <div><dt>Height</dt><dd id="sheight">–</dd></div>
-            <div><dt>Spin inertia</dt><dd id="sizz">–</dd></div>
-          </dl>
-          <details class="checkbox" id="checksBox"><summary><span class="badge" id="checksBadge">✓</span><span id="checksSum"></span></summary><ul class="checks" id="checks"></ul></details>
-          <div id="notes" class="controls"></div>
+        <div id="result" hidden>
+          <div class="hudsec">
+            <div class="sechead"><h4>Summary</h4></div>
+            <dl class="summary">
+              <div><dt>Mass</dt><dd id="smass">–</dd></div>
+              <div><dt>Height</dt><dd id="sheight">–</dd></div>
+              <div><dt>Spin inertia</dt><dd id="sizz">–</dd></div>
+            </dl>
+          </div>
+          <div class="hudsec" id="checksSec">
+            <div class="sechead"><h4>Checks</h4></div>
+            <details class="checkbox" id="checksBox"><summary><span class="badge" id="checksBadge">✓</span><span id="checksSum"></span></summary><ul class="checks" id="checks"></ul></details>
+          </div>
+          <div class="hudsec"><div id="notes" class="controls"></div></div>
         </div>
         </div>
       </div>

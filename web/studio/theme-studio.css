@@ -79,9 +79,6 @@ input[type=text]:focus,input[type=password]:focus,select:focus,textarea:focus{bo
 progress{border:0;accent-color:var(--blue);height:6px;border-radius:999px}
 
 /* stats, checks, tables, notes */
-dl.stats div{border:1px solid var(--line);border-radius:8px;box-shadow:none;background:#fffffff0}
-dl.stats dt{font-size:11px;letter-spacing:.04em;color:var(--muted)}
-dl.stats dd{font-family:var(--body);font-weight:600;font-style:normal;color:var(--ink);letter-spacing:-.02em}
 .checks li::before,.checkbox .badge{transform:none;border-radius:50%}
 thead th{background:none;color:var(--muted);border-bottom:1px solid var(--line);font-weight:600}
 th,td{border-bottom:1px solid var(--line)}
@@ -164,3 +161,14 @@ dialog.confirm{border:1px solid var(--line);border-radius:12px;box-shadow:0 20px
 dialog.confirm::backdrop{background:#1b1f2459}
 dialog.confirm h3{font-family:var(--display);font-weight:600}
 dialog.confirm p{color:var(--muted)}
+
+/* convert panel over the 3D view, like the sample page's side panel: white, thin line, mono section headings */
+.hud{background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px #1b1f2414}
+.sechead h4{font:600 11px var(--mono);letter-spacing:.08em;color:var(--muted)}
+.sechead .link{font-weight:500;color:var(--blue);text-decoration:none}
+.sechead .link:hover{text-decoration:underline}
+.ctlrow{font-size:13px;font-weight:500}
+.sw .track{background:#c5ccd5}
+.sw input:checked+.track{background:var(--blue)}
+.sw input:focus-visible+.track{outline:2px solid var(--blue)}
+dl.summary div{font-size:13px}

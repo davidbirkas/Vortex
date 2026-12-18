@@ -216,6 +216,8 @@ async function loadPreset(p, { navigate = true } = {}) {
 
 // ------------------------------------------------------------------ step 2: convert
 $("#rot").oninput = () => { $("#rotv").textContent = $("#rot").value + "°"; };
+// Orientation ↺ Reset: back to the guessed art side, no rotation, no mirror
+$("#optReset").onclick = () => { const m = current(); if (m) writeOpts({ name: bladeName, up: m.guess?.up || "+z", rot: "0", mirror: false }); };
 $("#convert").onclick = async () => {
   const slot = source, m = current(); if (!m || m.converting) return;
   const here = () => models[slot] === m && source === slot;   // still looking at this model?
@@ -261,6 +263,7 @@ function setChecks(items, summary) {
   $("#checksBadge").textContent = bad ? "✗" : "✓";
   box.classList.toggle("bad", bad > 0); box.classList.toggle("plain", !items.length);
   box.hidden = !items.length && !summary;
+  $("#checksSec").hidden = box.hidden;   // the Checks section goes with it
   box.open = bad > 0;
 }
 $("#checksBox").addEventListener("click", (e) => { if ($("#checksBox").classList.contains("plain") && e.target.closest("summary")) e.preventDefault(); });
