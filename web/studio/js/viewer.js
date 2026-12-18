@@ -19,6 +19,7 @@ export class Viewer {
     this.controls = T.OrbitControls ? new T.OrbitControls(this.camera, this.renderer.domElement) : null;
     if (this.controls) { this.controls.enableDamping = true; this.controls.addEventListener("change", () => this.draw()); this.controls.addEventListener("start", () => { this.userMoved = true; }); }
     if (this.controls) this.cooperativeZoom();
+    this.makeGizmo();
     this.ro = new ResizeObserver(() => this.resize()); this.ro.observe(host);
     this.resize();
     const loop = () => { if (this.controls) this.controls.update(); requestAnimationFrame(loop); };
@@ -73,13 +74,47 @@ export class Viewer {
     this.camera.updateProjectionMatrix();
     if (this.fitTo && !this.userMoved) this.refit(); else this.draw();
   }
-  draw() { if (this.ok) this.renderer.render(this.scene, this.camera); }
+  /** X/Y/Z arrows in the top-left corner, seen from the same direction as the model, so they turn with it.
+   *  They are the model's own axes (the ones "Art faces" names). Red X, green Y, blue Z, as in CAD tools. */
+  makeGizmo() {
+    const T = window.THREE, s = new T.Scene(), axes = [["X", "#d63c3c", [1, 0, 0]], ["Y", "#2e9a4e", [0, 1, 0]], ["Z", "#2f6fd6", [0, 0, 1]]];
+    s.add(new T.Mesh(new T.SphereGeometry(0.09, 16, 12), new T.MeshBasicMaterial({ color: 0x8a919b })));
+    for (const [name, color, d] of axes) {
+      const dir = new T.Vector3(...d), mat = new T.MeshBasicMaterial({ color });
+      const turn = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), dir);   // cylinders and cones point along +Y
+      const shaft = new T.Mesh(new T.CylinderGeometry(0.045, 0.045, 0.72, 12), mat);
+      shaft.position.copy(dir).multiplyScalar(0.36); shaft.quaternion.copy(turn);
+      const tip = new T.Mesh(new T.ConeGeometry(0.1, 0.26, 16), mat);
+      tip.position.copy(dir).multiplyScalar(0.84); tip.quaternion.copy(turn);
+      const c = document.createElement("canvas"); c.width = c.height = 64;
+      const g = c.getContext("2d"); g.fillStyle = color; g.font = "700 46px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(name, 32, 35);
+      const label = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c), depthTest: false }));
+      label.position.copy(dir).multiplyScalar(1.1); label.scale.setScalar(0.34);
+      s.add(shaft, tip, label);
+    }
+    this.gizmo = { scene: s, camera: new T.OrthographicCamera(-1.3, 1.3, 1.3, -1.3, 0.1, 10), size: 124, margin: 2 };
+  }
+  draw({ gizmo = true } = {}) {
+    if (!this.ok) return;
+    this.renderer.render(this.scene, this.camera);
+    if (!gizmo || !this.gizmo) return;
+    const { scene, camera, margin } = this.gizmo, r = this.renderer;
+    const t = this.controls ? this.controls.target : new window.THREE.Vector3();
+    camera.position.copy(this.camera.position).sub(t).normalize().multiplyScalar(4);
+    camera.up.copy(this.camera.up); camera.lookAt(0, 0, 0);
+    const h = this.host.clientHeight || 300, w = this.host.clientWidth || 300;
+    const size = Math.min(this.gizmo.size, Math.round(w * 0.24));   // smaller on a phone-width view
+    r.autoClear = false; r.clearDepth();
+    r.setScissorTest(true); r.setScissor(margin, h - size - margin, size, size); r.setViewport(margin, h - size - margin, size, size);
+    r.render(scene, camera);
+    r.setScissorTest(false); r.setViewport(0, 0, w, h); r.autoClear = true;
+  }
   /** A small square PNG of what the viewer shows now, for thumbnails. */
   snapshot(size = 160) {
     if (!this.ok) return "";
     const off = this.camera.view && this.camera.view.enabled ? { ...this.camera.view } : null;
     if (off) { this.camera.clearViewOffset(); this.camera.updateProjectionMatrix(); }   // thumbnails are centred
-    this.draw();   // read the canvas in the same task as the render (no preserveDrawingBuffer needed)
+    this.draw({ gizmo: false });   // read the canvas in the same task as the render (no preserveDrawingBuffer needed); no axes in thumbnails
     const src = this.renderer.domElement, c = document.createElement("canvas"), s = Math.min(src.width, src.height);
     c.width = c.height = size;
     c.getContext("2d").drawImage(src, (src.width - s) / 2, (src.height - s) / 2, s, s, 0, 0, size, size);
