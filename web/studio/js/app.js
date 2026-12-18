@@ -452,11 +452,6 @@ function renderBuild() {
 }
 
 // ------------------------------------------------------------------ Meshy
-for (const r of document.querySelectorAll("input[name=mmode]")) r.onchange = () => {
-  const img = document.querySelector("input[name=mmode]:checked").value === "image";
-  $("#modeImage").inert = !img; $("#modeText").inert = img;   // both stay in the layout; the inactive one is invisible
-};
-$("#mimage").onchange = (e) => { $("#mimageName").textContent = e.target.files[0]?.name || ""; };
 const keyState = () => { $("#keystate").textContent = meshy.getKey() ? "A key is saved in this browser." : "No key saved yet."; };
 $("#savekey").onclick = () => {
   const k = $("#mkey").value.trim(); if (!k) return;
@@ -487,20 +482,16 @@ function confirmReplace() {
   return new Promise((res) => d.addEventListener("close", () => res(d.returnValue === "replace"), { once: true }));
 }
 $("#generate").onclick = async () => {
-  const mode = document.querySelector("input[name=mmode]:checked").value, st = $("#mstatus"), link = $("#mlink"), dl = $("#mdl");
+  const st = $("#mstatus"), link = $("#mlink"), dl = $("#mdl");
   link.hidden = true;
   if (!meshy.getKey()) { st.textContent = "Save your Meshy API key first."; $("#mkey").focus(); return; }
-  let prompt = $("#prompt").value.trim(), imageDataUri = null;
-  if (mode === "text") { if (!prompt) { st.textContent = "Describe the top first."; return; } }   // meshy.generate wraps it in the blade prompt
-  else {
-    const f = $("#mimage").files[0]; if (!f) { st.textContent = "Choose an image first."; return; }
-    imageDataUri = await new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(f); });
-  }
+  const prompt = $("#prompt").value.trim();
+  if (!prompt) { st.textContent = "Describe the top first."; $("#prompt").focus(); return; }   // meshy.generate wraps it in the blade prompt
   if (models.meshy && originalUrl && !originalSaved && !(await confirmReplace())) return;
   $("#generate").disabled = true; st.textContent = ""; dl.hidden = true; genProgress(0, "Sending the request to Meshy");
   try {
-    const r = await meshy.generate({ mode, prompt, imageDataUri }, (m, f) => genProgress(f, m));
-    const name = `${(mode === "text" ? $("#prompt").value : "image").trim().slice(0, 30) || "meshy"}.stl`;
+    const r = await meshy.generate({ prompt }, (m, f) => genProgress(f, m));
+    const name = `${prompt.slice(0, 30) || "meshy"}.stl`;
     if (originalUrl) URL.revokeObjectURL(originalUrl);
     if (r.bytes) {
       genProgress(1, "Loading the model");

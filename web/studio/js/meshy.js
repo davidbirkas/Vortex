@@ -1,5 +1,5 @@
 // Meshy API v2 straight from the browser (Meshy's API allows cross-origin calls).
-// Docs: https://docs.meshy.ai/api/text-to-3d, https://docs.meshy.ai/api/image-to-3d
+// Docs: https://docs.meshy.ai/api/text-to-3d (text only: the description becomes the theme of a blade prompt)
 // The key is kept in this browser's localStorage on this computer only.
 
 const API = "https://api.meshy.ai", KEY = "vortex-meshy-key";
@@ -37,14 +37,12 @@ export function bladePrompt(theme) {
 }
 
 /**
- * Text or image to 3D, without texture, as STL. onProgress(message, fraction).
+ * Text to 3D, without texture, as STL. onProgress(message, fraction).
  * Resolves {bytes} or, when Meshy's file server blocks the browser download, {url} to download by hand.
  */
-export async function generate({ mode, prompt, imageDataUri }, onProgress = () => {}) {
-  const body = { should_texture: false, target_formats: ["stl"] };
-  let path;
-  if (mode === "image") { path = "/openapi/v2/image-to-3d"; body.image_url = imageDataUri; }
-  else { path = "/openapi/v2/text-to-3d"; body.prompt = bladePrompt(prompt).slice(0, 800); }
+export async function generate({ prompt }, onProgress = () => {}) {
+  const body = { should_texture: false, target_formats: ["stl"], prompt: bladePrompt(prompt).slice(0, 800) };
+  const path = "/openapi/v2/text-to-3d";
   onProgress("Sending the request to Meshy", 0.02);
   const task = await call("POST", path, body);
   const id = task.id || task.result;

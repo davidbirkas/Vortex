@@ -59,7 +59,6 @@ input[type=file]::file-selector-button:active{transform:translate(2px,2px);box-s
    inside the same <label>, so clicking it opens the picker, and the real input keeps keyboard focus. */
 .vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;padding:0}
 .filebtn{display:inline-grid;place-items:center;justify-self:center;min-height:38px;padding:6px 14px;border:2px solid var(--edge);border-radius:var(--r);background:var(--panel);color:var(--ink);font:700 14px var(--body);box-shadow:var(--pop-s);cursor:pointer}
-#imageField .filebtn{justify-self:start}
 label:active>.filebtn,label:active .filebtn{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--shadow)}
 label:has(>.vh:focus-visible) .filebtn{outline:3px solid var(--blue);outline-offset:3px}
 input[type=checkbox],input[type=radio]{accent-color:var(--red);width:18px;height:18px}
@@ -323,7 +322,7 @@ dialog.confirm .actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap
 .srcprev[aria-pressed=true] .cap{background:#f8e1d7f0}
 .srcprev[aria-pressed=true] .pic::after{content:"Selected";position:absolute;top:8px;left:8px;background:var(--red);color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:2px}
 /* Meshy: text and image inputs share one cell, so switching never changes the row's height */
-.modes{display:grid}.modes>*{grid-area:1/1;align-content:start}.modes>[inert]{visibility:hidden}
+#prompt{min-height:123px}   /* text only (no image option): the box takes the height the From text / From an image row had */
 .keyrow{flex-wrap:nowrap;gap:8px}.keyrow input{flex:1}
 .group{display:grid;gap:12px}   /* a title above its card, as in the Build step */
 .presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px}
@@ -378,19 +377,8 @@ dialog.confirm .actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap
     <h3 class="brand"><img src="assets/brand/meshy.png" alt="" width="20" height="20">Generate with Meshy</h3>
     <div class="card source" id="meshyCard">
       <div class="controls">
-        <div class="inline small">
-          <label class="inline"><input type="radio" name="mmode" value="text" checked> From text</label>
-          <label class="inline"><input type="radio" name="mmode" value="image"> From an image</label>
-        </div>
-        <div class="modes">
-          <div class="controls" id="modeText">
-            <label class="field" id="promptField"><span>Describe the top</span>
-              <textarea id="prompt" maxlength="350" placeholder="a phoenix with spread wings, flames curling outwards"></textarea></label>
-          </div>
-          <div class="controls" id="modeImage" inert>
-            <label class="field" id="imageField"><span>Image (PNG or JPG, under 20 MB)</span><input type="file" id="mimage" class="vh" accept="image/png,image/jpeg,image/webp"><span class="inline"><span class="filebtn" aria-hidden="true">Choose File</span><span class="small muted" id="mimageName"></span></span></label>
-          </div>
-        </div>
+        <label class="field" id="promptField"><span>Describe the top</span>
+          <textarea id="prompt" maxlength="350" placeholder="a phoenix with spread wings, flames curling outwards"></textarea></label>
         <label class="field"><span>Meshy API key</span>
           <span class="inline keyrow"><input type="password" id="mkey" autocomplete="off" placeholder="msy_…"><button type="button" id="savekey">Save key</button><button type="button" id="forgetkey">Forget</button></span>
           <small class="hint"><span id="keystate"></span> Get a key at meshy.ai under API settings. It stays in this browser and is sent only to Meshy. Each generation uses Meshy API credits.</small></label>
