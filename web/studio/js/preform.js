@@ -21,6 +21,19 @@ const ORIENT = {
 };
 const DRIVER = { x: 15, y: 0, z: 0 }, SCULPTED = { x: 20, y: 0, z: 0 };   // tips: tip down; sculpted blades: underside to the supports
 const PARAMETRIC = new Set(["blade_striker", "blade_bastion", "blade_halo", "blade_fang"]);
+// Euler angles (PreForm: applied z, then x, then y) as a 3×3 matrix, rows; v' = M·v
+function eulerMatrix({ x, y, z }) {
+  const [a, b, c] = [x, y, z].map((d) => d * Math.PI / 180), [ca, sa, cb, sb, cc, sc] = [Math.cos(a), Math.sin(a), Math.cos(b), Math.sin(b), Math.cos(c), Math.sin(c)];
+  const mul = (A, B) => A.map((r) => [0, 1, 2].map((j) => r[0] * B[0][j] + r[1] * B[1][j] + r[2] * B[2][j]));
+  return mul([[cb, 0, sb], [0, 1, 0], [-sb, 0, cb]], mul([[1, 0, 0], [0, ca, -sa], [0, sa, ca]], [[cc, -sc, 0], [sc, cc, 0], [0, 0, 1]]));
+}
+// The orientation to send for a part the 3MF packing turned: the usual orientation with that turn undone
+// (R · turnᵀ, checked against PreForm with the ripcord and the launcher body).
+function orientationFor(o, turn) {
+  if (!turn) return o;
+  const R = eulerMatrix(o);
+  return { linear: R.map((r) => [0, 1, 2].map((j) => r[0] * turn[j][0] + r[1] * turn[j][1] + r[2] * turn[j][2])) };
+}
 const orientOf = (part, machine) =>
   (machine === "FRML-4-0" && part === "rack") ? { x: -30, y: 0, z: 0 } :   // 4L: ripcord lies flat, teeth up
   ORIENT[part] || (part.startsWith("driver_") ? DRIVER : part.startsWith("blade_") ? SCULPTED : null);
@@ -85,7 +98,8 @@ async function allModels() {
     for (const s of (await v1("scene/list", undefined, pf.base)).scenes || [])
       for (const m of (await v1("scene/get", { scene_id: s.id }, pf.base)).models || []) {
         const b = m.bounding_box || {}, lo = b.min_corner || {}, hi = b.max_corner || {};
-        out.push({ base: pf.base, scene: s.id, id: m.id, name: m.name, x: ((lo.x ?? 0) + (hi.x ?? 0)) / 2, y: ((lo.y ?? 0) + (hi.y ?? 0)) / 2 });
+        out.push({ base: pf.base, scene: s.id, id: m.id, name: m.name, x: ((lo.x ?? 0) + (hi.x ?? 0)) / 2, y: ((lo.y ?? 0) + (hi.y ?? 0)) / 2,
+          w: (hi.x ?? 0) - (lo.x ?? 0), d: (hi.y ?? 0) - (lo.y ?? 0) });
       }
   }
   return out;
@@ -96,13 +110,30 @@ async function allModels() {
  * Packs every part of every job into one 3MF, on this computer (nothing leaves it yet).
  * files: {part: () => Promise<Uint8Array>} (binary STL). Resolves {blob, placed, parts (counts), stem}.
  */
-export async function packKit(jobs, files, stem) {
+export async function packKit(jobs, files, stem, volume) {
   const counts = new Map();
   for (const j of jobs) for (const p of j.parts) counts.set(p, (counts.get(p) || 0) + 1);
   const parts = [];
   for (const [name, count] of counts) parts.push({ name, count, stl: await files[name]() });
-  const { blob, placed } = await make3mf(parts, stem);
-  return { blob, placed, parts: counts, stem };
+  const { blob, placed, fits } = await make3mf(parts, stem, volume);
+  return { blob, placed, fits, parts: counts, stem, volume };
+}
+/**
+ * The space to pack the kit into: the smallest build volume among the builds open in PreForm (the kit
+ * lands in whichever is open), less a margin; a Form 4's 200 × 125 × 210 mm when none can be read.
+ * PreForm asks what to do with a model too big for its build, so the packed kit has to fit.
+ */
+export async function packVolume() {
+  let v = null;
+  try {
+    for (const pf of (await findAllPreforms()).filter((p) => p.v1))
+      for (const s of (await v1("scene/list", undefined, pf.base)).scenes || []) {
+        const d = s.build_volume?.dimensions_mm; if (!d) continue;
+        v = v ? { x: Math.min(v.x, d.x), y: Math.min(v.y, d.y), z: Math.min(v.z, d.z) } : { ...d };
+      }
+  } catch {}
+  v ||= { x: 200, y: 125, z: 210 };
+  return { x: v.x - 3, y: v.y - 3, z: v.z - 3 };
 }
 /** Uploads a packed kit to the relay (kept an hour). Resolves {url, link (preform://…), name, size}. */
 export async function uploadKit(packed) {
@@ -163,13 +194,16 @@ async function splitKit(fresh, known, placed, log) {
   const corner = (pts) => [Math.min(...pts.map((p) => p.x)), Math.min(...pts.map((p) => p.y))];
   const [bx, by] = corner(bodies), [px, py] = corner(placed);
   const left = placed.map((p) => ({ ...p, rx: p.x - px, ry: p.y - py }));
+  // nearest placed part, by position and footprint (stacked layers share positions; their parts differ in size)
+  const cost = (p, b, rx, ry) => Math.hypot(p.rx - rx, p.ry - ry) + 2 * (Math.abs(p.w - b.w) + Math.abs(p.d - b.d));
   const out = [];
   for (const b of bodies) {
+    if (!left.length) break;
     const rx = b.x - bx, ry = b.y - by;
     let best = 0;
-    for (let i = 1; i < left.length; i++) if (Math.hypot(left[i].rx - rx, left[i].ry - ry) < Math.hypot(left[best].rx - rx, left[best].ry - ry)) best = i;
-    if (!left.length) break;
-    out.push({ ...b, part: left.splice(best, 1)[0].part });
+    for (let i = 1; i < left.length; i++) if (cost(left[i], b, rx, ry) < cost(left[best], b, rx, ry)) best = i;
+    const p = left.splice(best, 1)[0];
+    out.push({ ...b, part: p.part, turn: p.turn });
   }
   // name each piece after its part (instead of "<kit> (Body N)"), before supports, so raft labels match
   for (const m of out) { await v1("scene/model/update", { scene_id: m.scene, model_ids: [m.id], name: m.part }, base); m.name = m.part; }
@@ -222,7 +256,7 @@ async function plate(job, name, models, log, scene = null) {
   } else {
     for (const m of models) {
       const o = orientOf(m.part, job.machine);
-      if (o) await v1("scene/model/orient", { scene_id: id, model_ids: [m.id], orientation: o });
+      if (o) await v1("scene/model/orient", { scene_id: id, model_ids: [m.id], orientation: orientationFor(o, m.turn) });
     }
     log("  supports…");
     const sculpted = models.filter((m) => m.part.startsWith("blade_") && !PARAMETRIC.has(m.part)).map((m) => m.id);

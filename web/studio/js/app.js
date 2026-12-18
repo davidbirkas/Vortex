@@ -550,19 +550,24 @@ function kitPlan() {
   const sig = JSON.stringify([jobs.map((j) => [j.machine, j.material, j.layer, j.parts]), state.blade.id, state.blade.bytes?.length]);
   return { slug, bladePart, jobs, sig };
 }
-function packFor(plan) {
-  if (packed?.sig === plan.sig) return packed.promise;
+function packFor(plan, volume) {
+  const sig = plan.sig + JSON.stringify(volume);
+  if (packed?.sig === sig) return packed.promise;
   const files = {};
   for (const n of new Set(plan.jobs.flatMap((j) => j.parts))) files[n] = n === plan.bladePart ? async () => state.blade.bytes : () => fetchMesh(`assets/parts/${n}.stl`);
-  const promise = preform.packKit(plan.jobs, files, `vortex_${plan.slug}`);
-  packed = { sig: plan.sig, promise };
+  const promise = preform.packKit(plan.jobs, files, `vortex_${plan.slug}`, volume);
+  packed = { sig, promise };
   promise.catch(() => { if (packed?.promise === promise) packed = null; });
   return promise;
 }
-let prepackTimer = 0;
+let prepackTimer = 0, lastVolume = null;   // the build volume the kit was last packed for
 function prepack() {
   clearTimeout(prepackTimer);
-  prepackTimer = setTimeout(() => { if (!$("#step-print").hidden) { const p = kitPlan(); if (p) packFor(p).catch(() => {}); } }, 700);
+  prepackTimer = setTimeout(async () => {
+    if ($("#step-print").hidden) return;
+    const p = kitPlan(); if (!p) return;
+    lastVolume = await preform.packVolume(); packFor(p, lastVolume).catch(() => {});
+  }, 700);
 }
 let pfRun = null;   // the kit sent to PreForm: {jobs, kit, known, abort}
 const pfAdd = (m) => { const log = $("#pflog"); log.textContent += m + "\n"; log.scrollTop = log.scrollHeight; };
@@ -577,8 +582,12 @@ $("#openpf").onclick = async () => {
     if (!pf) throw new Error("PreForm isn't running. Start PreForm on this computer, then try again.");
     if (!pf.v1) throw new Error(`PreForm ${pf.version} is too old: update to PreForm 3.67 or later.`);
     const known = preform.knownModels();   // what's open in PreForm now, so the kit's model stands out
-    if (packed?.sig !== plan.sig) pfAdd("Packing the kit…");
-    const kit = await packFor(plan);
+    // pack for the smallest open build; reuse the background packing when it still matches
+    const volume = await preform.packVolume();
+    if (packed?.sig !== plan.sig + JSON.stringify(volume)) pfAdd("Packing the kit…");
+    lastVolume = volume;
+    const kit = await packFor(plan, volume);
+    if (!kit.fits) pfAdd("This kit is bigger than one build, so PreForm will ask about models outside the build volume: click Ignore. The parts are split into several builds anyway.");
     pfAdd(`Uploading ${(kit.blob.size / 1e6).toFixed(1)} MB…`);
     const up = await preform.uploadKit(kit);
     const run = { jobs: plan.jobs, kit: { ...kit, ...up }, known: await known, abort: new AbortController() };
