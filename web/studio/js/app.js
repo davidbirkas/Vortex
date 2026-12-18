@@ -72,6 +72,14 @@ function show(v = view) {
   else if (view === "blade" && state.blade?.soup) { viewer.show([{ soup: state.blade.soup, color: COLORS.blade }], { view: "iso" }); $("#vtag").hidden = true; }   // no name label over the model
 }
 $("#viewSwitch").onchange = (e) => show(e.target.checked ? "blade" : "art");
+// The conversion ring over the 3D view shows while the model on screen is converting.
+function syncConvertRing() {
+  const m = current(), g = $("#cgen");
+  if (!m?.converting) { ringProgress(g, null); return; }
+  const ins = viewer.inset() || 0;
+  g.style.right = `${ins ? ins + 16 : 0}px`;   // covers only the view left of the controls panel (and its 16px margin)
+  ringProgress(g, ...(m.progress || [0, "Starting"]));
+}
 
 // ------------------------------------------------------------------ step 1: blade (source, then convert)
 function nameFrom(filename) {
@@ -140,13 +148,15 @@ function selectModel(slot) {
   $("#convertPanel").hidden = false;
   writeOpts(m.opts); $("#guess").textContent = guessText(m.guess);
   $("#convert").disabled = m.converting;
-  $("#cprog").hidden = !m.converting; $("#cstatus").textContent = m.converting ? "Converting…" : m.status || "";
+  $("#cprog").hidden = true; $("#cstatus").textContent = m.converting ? "" : m.status || "";
   if (m.blade) { renderResult(m.result); show("blade"); }
   else {
     $("#result").hidden = !m.failed;
     if (m.failed) $("#notes").replaceChildren(failNote(m.failed));
     show("art");
+    if (m.converting) { view = "blade"; syncSwitch(); }
   }
+  syncConvertRing();
   updateNext(); renderSources();
 }
 
@@ -198,6 +208,7 @@ async function loadPreset(p, { navigate = true } = {}) {
   if (navigate) go("blade", { keepScroll: true });
   markPreset(p.id); renderSources();
   $("#convertPanel").hidden = true; $("#result").hidden = false;
+  syncConvertRing();   // a ready-made blade: no conversion ring
   Object.assign($("#vtag"), { textContent: "Loading…", hidden: false });
   state.blade = null; busy = "loading"; updateNext(); syncSwitch();
   const bytes = await fetchMesh(`assets/presets/blade_${p.id}.stl`);
@@ -221,14 +232,15 @@ $("#optReset").onclick = () => { const m = current(); if (m) writeOpts({ name: b
 $("#convert").onclick = async () => {
   const slot = source, m = current(); if (!m || m.converting) return;
   const here = () => models[slot] === m && source === slot;   // still looking at this model?
-  const btn = $("#convert"), prog = $("#cprog"), st = $("#cstatus");
-  btn.disabled = true; prog.hidden = false; prog.value = 0; st.textContent = "Starting…";
-  m.opts = readOpts(); m.converting = true; m.failed = null; m.blade = null; m.result = null;
-  state.blade = null; busy = "converting"; updateNext(); renderSources(); syncSwitch();
+  const btn = $("#convert"), st = $("#cstatus");
+  btn.disabled = true; st.textContent = "";
+  m.opts = readOpts(); m.converting = true; m.failed = null; m.blade = null; m.result = null; m.progress = [0, "Starting"];
+  state.blade = null; busy = "converting"; updateNext(); renderSources();
+  view = "blade"; syncSwitch(); syncConvertRing();   // the switch goes to Blade; the ring shows over the original until the blade is ready
   try {
     const name = m.opts.name.trim() || "MY BLADE";
     const r = await call("convert", { slot, opts: { up: m.opts.up, rotate: +m.opts.rot, mirror: m.opts.mirror, label: null } }, [],   // no engraved name
-      (msg, f) => { if (here()) { st.textContent = msg + "…"; prog.value = f; } });
+      (msg, f) => { m.progress = [f, msg]; if (here()) syncConvertRing(); });
     console.info(`[VORTEX converter] ${name}\n` + r.log.join("\n") + `\n${r.report.sourceFaces.toLocaleString()} → ${r.report.faces.toLocaleString()} triangles`);
     const soup = readSTL(r.stl);
     const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "blade";
@@ -237,20 +249,22 @@ $("#convert").onclick = async () => {
     if (here()) {
       state.blade = m.blade; busy = null; updateNext();
       renderResult(r);
-      prog.hidden = true; st.textContent = m.status;
+      st.textContent = m.status;
+      m.converting = false; syncConvertRing();
       show("blade");
     }
   } catch (e) {
     m.failed = e.message; m.status = "";
     if (here()) {
-      prog.hidden = true; st.textContent = "";
+      st.textContent = "";
+      m.converting = false; syncConvertRing(); show("art");   // back to the original
       busy = "failed"; updateNext();
       $("#notes").replaceChildren(failNote(e.message));
       $("#result").hidden = false;
     }
   } finally {
-    m.converting = false;
-    if (here()) btn.disabled = false;
+    m.converting = false; m.progress = null;
+    if (here()) { btn.disabled = false; syncConvertRing(); }
     renderSources();
   }
 };
@@ -450,8 +464,10 @@ $("#savekey").onclick = () => {
 };
 $("#forgetkey").onclick = () => { meshy.forgetKey(); keyState(); };
 // Progress over the Meshy preview tile: the ring fills to f (0-1), the % in the middle, the stage below.
-function genProgress(f, what) {
-  const g = $("#mgen"), pct = Math.max(0, Math.min(100, Math.round(f * 100)));
+function genProgress(f, what) { ringProgress($("#mgen"), f, what); }
+// A progress ring (Meshy tile or 3D view): f 0-1 fills it, null hides it.
+function ringProgress(g, f, what) {
+  const pct = Math.max(0, Math.min(100, Math.round((f || 0) * 100)));
   if (f == null) { g.hidden = true; return; }
   g.hidden = false;
   g.style.setProperty("--p", pct);

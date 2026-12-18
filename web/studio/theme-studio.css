@@ -172,3 +172,4 @@ dialog.confirm p{color:var(--muted)}
 .sw input:checked+.track{background:var(--blue)}
 .sw input:focus-visible+.track{outline:2px solid var(--blue)}
 dl.summary div{font-size:13px}
+.viewer .gen{background:#f7f8fad9}

@@ -155,7 +155,7 @@ dl.summary dd{margin:0;font-family:var(--mono);font-weight:500;font-variant-nume
 .viewer .tag{position:absolute;left:132px;top:12px;z-index:1;font-size:13px;font-weight:700;color:#fff;background:var(--hero);padding:3px 10px;transform:skewX(var(--skew))}
 .zoomhint{position:absolute;left:50%;top:50%;z-index:2;transform:translate(-50%,-50%);background:#2b2118e0;color:#fbf7ee;padding:8px 16px;border-radius:6px;font-size:14px;font-weight:600;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}
 .zoomhint.on{opacity:1}
-.viewbar{position:absolute;left:12px;bottom:12px;z-index:1;display:flex;flex-wrap:wrap;gap:8px}   /* floats on the 3D view, bottom left */
+.viewbar{position:absolute;left:12px;bottom:12px;z-index:3;display:flex;flex-wrap:wrap;gap:8px}   /* floats on the 3D view, bottom left */
 /* Original | Blade: a switch, off = the uploaded model, on = the blade. Disabled unless both exist
    (a ready-made blade has no original; an upload has no blade until it is converted). */
 .vswitch{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;background:var(--panel);border:1.5px solid #2b211855;border-radius:999px;font-size:14px;font-weight:600;cursor:pointer;user-select:none}
@@ -292,6 +292,8 @@ thead th{background:none;color:var(--muted);border-bottom:2px dashed #2b211866}
 /* Meshy generation progress, over the preview tile: a ring that fills (and turns) with the % inside */
 .srcprev .gen{position:absolute;inset:0;z-index:2;display:grid;place-content:center;justify-items:center;gap:10px;padding:16px;background:#fbf7eef2;text-align:center;pointer-events:none}
 .srcprev:disabled .gen{border:2px dashed #2b211840}
+/* the same ring over the 3D view while a model converts, centred in the part the controls panel doesn't cover */
+.viewer .gen{position:absolute;inset:0;z-index:2;display:grid;place-content:center;justify-items:center;gap:10px;padding:16px;background:#fbf7eed9;text-align:center;pointer-events:none}
 .gen .ring{position:relative;width:104px;height:104px;display:grid;place-items:center}
 .gen svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
 .gen circle{fill:none;stroke-width:4}
@@ -428,6 +430,10 @@ dialog.confirm .actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap
     <div class="bench" id="bench">
       <div class="stage">
         <div class="viewer" id="viewer"><span class="tag" id="vtag">Load or select a model to display</span>
+          <span class="gen" id="cgen" role="progressbar" aria-label="Converting into a blade" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
+            <span class="ring"><svg viewBox="0 0 48 48" aria-hidden="true"><circle class="track" cx="24" cy="24" r="21"/><circle class="arc" cx="24" cy="24" r="21" pathLength="100"/></svg><b class="pct">0%</b></span>
+            <small class="what"></small>
+          </span>
           <div class="viewbar" id="viewbar">
             <label class="vswitch"><span>Original</span><input type="checkbox" role="switch" id="viewSwitch" aria-label="Show the blade" disabled><span class="track" aria-hidden="true"></span><span>Blade</span></label>
           </div>
