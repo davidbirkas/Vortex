@@ -29,7 +29,7 @@ const PARTS = ["ring_round", "ring_wing", "ring_round_solid", "ring_wing_solid",
 for (const p of PARTS) log.push(conv(path.join(ROOT, `stl/${p}.stl`), path.join(OUT, `parts/${p}.stl`)));
 for (const b of ["striker", "bastion", "halo", "fang"])
   log.push(conv(path.join(ROOT, `stl/blade_${b}.stl`), path.join(OUT, `presets/blade_${b}.stl`)));
-for (const b of ["dragon", "goldendoodle", "monstertruck"])
+for (const b of ["dragon", "goldendoodle", "monstertruck", "triceratops"])
   log.push(conv(path.join(ROOT, `stl/blade_${b}.stl`), path.join(OUT, `presets/blade_${b}.stl`), 150000));
 fs.mkdirSync(path.join(OUT, "guide"), { recursive: true });
 for (const f of fs.readdirSync(path.join(ROOT, "docs/assembly-guide/img"))) if (f.endsWith(".png"))

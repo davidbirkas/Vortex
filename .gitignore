@@ -14,13 +14,14 @@ build/
 # --- Raw Meshy models: 60-180 MB each (GitHub refuses files over 100 MB), and covered by Meshy's terms ---
 meshes/
 
-# --- Meshy-made preset blades (Dragon, Goldendoodle, Monster Truck) ---
+# --- Meshy-made preset blades (Dragon, Goldendoodle, Monster Truck, Triceratops) ---
 # Published by default because the app's blade picker uses them. If your Meshy plan
-# doesn't let you share its output, uncomment these and remove the three presets
+# doesn't let you share its output, uncomment these and remove those presets
 # from PRESETS in web/studio/js/kit.js.
 # stl/blade_dragon.stl
 # stl/blade_goldendoodle.stl
 # stl/blade_monstertruck.stl
+# stl/blade_triceratops.stl
 # renders/blade_dragon_views.png
 # renders/blade_goldendoodle_views.png
 # renders/blade_monstertruck_views.png
@@ -28,3 +29,4 @@ meshes/
 # web/studio/assets/presets/blade_dragon.*
 # web/studio/assets/presets/blade_goldendoodle.*
 # web/studio/assets/presets/blade_monstertruck.*
+# web/studio/assets/presets/blade_triceratops.*

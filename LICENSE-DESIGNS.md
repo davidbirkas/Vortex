@@ -27,7 +27,7 @@ CC BY 4.0, and say if you changed it. For example:
 ## Not covered by this licence
 
 * **AI-generated models.** The Meshy models in `meshes/` and the blades made from
-  them (`blade_dragon`, `blade_goldendoodle`, `blade_monstertruck`) are covered
+  them (`blade_dragon`, `blade_goldendoodle`, `blade_monstertruck`, `blade_triceratops`) are covered
   by Meshy's terms of use, not by this file.
 * **Trademarks.** Formlabs, Form 4, PreForm, Tough 1500, Tough 2000 and Flexible
   80A are trademarks of Formlabs. Meshy is a trademark of its owner. Beyblade is

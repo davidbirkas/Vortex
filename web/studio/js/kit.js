@@ -4,7 +4,7 @@
 
 export const PRESETS = [
   { id: "dragon", label: "Dragon", sculpted: true }, { id: "goldendoodle", label: "Goldendoodle", sculpted: true },
-  { id: "monstertruck", label: "Monster Truck", sculpted: true },
+  { id: "monstertruck", label: "Monster Truck", sculpted: true }, { id: "triceratops", label: "Triceratops", sculpted: true },
   { id: "striker", label: "Striker", sculpted: false, note: "attack: 3 smash faces" },
   { id: "bastion", label: "Bastion", sculpted: false, note: "defence: smooth wave" },
   { id: "halo", label: "Halo", sculpted: false, note: "stamina: mass at the rim" },
