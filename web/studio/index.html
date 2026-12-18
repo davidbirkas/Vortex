@@ -100,6 +100,9 @@ section.step[hidden]{display:none}
 .pfstatus.off .light{background:var(--red)}
 .pfstatus.off{color:var(--red-ink)}
 @media(prefers-reduced-motion:no-preference){.pfstatus:not(.on):not(.off) .light{animation:pfblink 1s ease-in-out infinite alternate}@keyframes pfblink{to{opacity:.35}}}
+/* "Open in PreForm": a link (preform://…) dressed as the Set up button, shown once the kit is uploaded */
+#pflink{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:8px 22px 8px 14px;border-radius:var(--r);background:#0e65b5;color:#fff;font-family:var(--display);letter-spacing:.04em;text-decoration:none;box-shadow:0 2px 0 #08467f}
+#pflink img{height:19px;width:auto}#pflink:hover{background:#0b579c}#pflink:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 #openpf{display:inline-flex;align-items:center;gap:10px;padding-left:14px;background:#0e65b5;box-shadow:0 2px 0 #08467f}#openpf img{height:19px;width:auto}#openpf:not(:disabled):hover{background:#0b579c}   /* PreForm's own blue, from its app icon */
 label.inline:has(>input[type=checkbox]){flex-wrap:nowrap;align-items:flex-start}label.inline>input[type=checkbox]{flex:none;margin-top:3px}
 .launcher{display:grid;grid-template-columns:240px minmax(0,1fr);gap:16px;align-items:center}
@@ -527,7 +530,7 @@ dialog.confirm .actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap
     <h3 class="brand"><img src="assets/brand/preform.png" alt="" width="20" height="20">Open in PreForm</h3>
     <div class="card" id="pfCard">
       <div class="pfstatus" id="pfstate" role="status"><span class="light" aria-hidden="true"></span><span id="pfstateText">Looking for PreForm…</span></div>
-      <p class="small muted">Sets up PreForm for you: one scene per build, oriented, supported and laid out or packed on Fuse. PreForm must be running on this computer.</p>
+      <p class="small muted">Sends your kit to PreForm and sets it up: one build per material, oriented, supported and laid out (packed on Fuse). The kit is uploaded as one file that PreForm downloads; the link works for an hour and nobody else gets it. Needs PreForm 3.67 or later running on this computer.</p>
       <div class="controls">
         <h4>Printer</h4>
         <div class="choices" id="printers"></div>
@@ -535,13 +538,10 @@ dialog.confirm .actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap
         <div class="matgrid" id="matgrid"></div>
         <div class="alert" id="padWarn" role="status" hidden><span class="bang" aria-hidden="true">!</span><span><span id="padWarnText"></span> <button class="link" id="padWarnKit">Change tips</button></span></div>
         <div class="inline small"><span class="muted" id="matNote"></span><button id="matReset" class="link" hidden>Use the recommended settings</button></div>
-        <h4>Folder</h4>
-        <div id="pfNoPicker" class="note warn" hidden>Writing the files for PreForm needs Chrome or Edge. In this browser, download the ZIP and open the STLs in PreForm by hand.</div>
-        <div class="inline"><button id="pickdir">Choose a folder…</button><span class="small" id="dirname">No folder yet</span></div>
-        <label class="field"><span>Full path of that folder (browsers keep it hidden, so type it once)</span>
-          <input type="text" id="dirpath" autocomplete="off" spellcheck="false" placeholder="/Users/you/VORTEX Studio"></label>
-        <label class="inline small"><input type="checkbox" id="saveform" checked> Also save everything as one PreForm project (.form) in the folder</label>
-        <div class="actions"><button class="primary" id="openpf"><img src="assets/brand/formlabs-mark.png" alt="" width="28" height="19">Set up in PreForm</button></div>
+        <div class="actions">
+          <button class="primary" id="openpf"><img src="assets/brand/formlabs-mark.png" alt="" width="28" height="19">Set up in PreForm</button>
+          <a class="button primary" id="pflink" hidden><img src="assets/brand/formlabs-mark.png" alt="" width="28" height="19">Open in PreForm</a>
+        </div>
         <div class="log" id="pflog" hidden></div>
       </div>
     </div>

@@ -1,6 +1,11 @@
-# Cloudflare Worker that relays Meshy model downloads for VORTEX Studio (see meshy-relay.js).
+# Cloudflare Worker for VORTEX Studio: relays Meshy downloads and hands kits to PreForm (see meshy-relay.js).
 # Publish with: cd relay && npx wrangler deploy
 name = "vortex-meshy-relay"
 main = "meshy-relay.js"
 compatibility_date = "2025-01-01"
 workers_dev = true
+
+# hand-off files for preform://open links, kept for an hour (Workers KV, free plan: 25 MB per file)
+[[kv_namespaces]]
+binding = "FILES"
+id = "2399718220204d11a16d910b53a3dcf5"

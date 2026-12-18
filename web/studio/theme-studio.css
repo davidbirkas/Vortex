@@ -176,3 +176,7 @@ dl.summary div{font-size:13px}
 
 /* a saved Meshy key: a locked grey field showing only its last 4 characters */
 #mkey:disabled{background:#f4f6f9;color:var(--muted);border-color:var(--line);-webkit-text-fill-color:var(--muted)}
+
+/* "Open in PreForm" link: the same orange as Set up in PreForm */
+#pflink{background:var(--orange-btn);border-radius:10px;box-shadow:none;font-family:var(--body);font-weight:600;letter-spacing:0;padding:10px 20px 10px 14px}
+#pflink:hover{background:var(--orange-ink)}

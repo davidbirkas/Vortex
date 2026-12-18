@@ -15,7 +15,7 @@ Pick a blade or turn any 3D model into one, choose your kit, and get the print f
 | `scad/` | The OpenSCAD designs |
 | `stl/`, `forms/` | Ready-to-print STLs and PreForm print files |
 | `web/studio/` | The website |
-| `relay/` | Cloudflare Worker that downloads finished Meshy models for the website |
+| `relay/` | Cloudflare Worker that downloads finished Meshy models for the website and hands kits to PreForm |
 | `tools/`, `checks/` | Export, conversion and PreForm scripts; fit and interference checks |
 | `docs/` | [Technical reference](docs/technical-reference.md), assembly guide, design history |
 

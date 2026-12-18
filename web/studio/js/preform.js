@@ -1,10 +1,15 @@
-// PreForm from the browser: write the STLs into a folder the user picked (File System
-// Access API), then drive PreForm's local API (port 1024 or 1025) to set up one scene per
-// plate: import, orient, support (resin) or pack (Fuse), lay out, split when a plate is full.
-// PreForm's import only takes a full file path, and browsers never reveal a folder's path,
-// so the user types the path of the picked folder once.
+// PreForm from the browser, with no files on disk and no folder paths:
+//  1. pack every part of the kit into one 3MF (threemf.js) and upload it to the VORTEX relay,
+//     which keeps it for an hour at a random HTTPS address;
+//  2. the user clicks a preform://open?file=<address> link: PreForm asks "Download File?", then
+//     imports the parts into its open build (https://developer.formlabs.com/guides/open-in-preform-links/);
+//  3. through PreForm's local API (v1 endpoints only, port 1024 or 1025) the page finds the new
+//     models, moves them into one new build per material, orients, supports (resin) or packs
+//     (Fuse) and lays them out, moving parts to another build when one is full.
 // Orientations are the same as tools/make_forms.py ORIENT.
+import { make3mf } from "./threemf.js";
 
+const HANDOFF = "https://vortex-meshy-relay.davidbirkas.workers.dev/files";
 const ORIENT = {
   blade_striker: { x: 200, y: 0, z: 0 }, blade_bastion: { x: 200, y: 0, z: 0 },
   blade_halo: { x: 200, y: 0, z: 0 }, blade_fang: { x: 200, y: 0, z: 0 },
@@ -41,157 +46,204 @@ export function jobsFor(rows, cfg, slug, bladePart) {
     name: `VORTEX_${slug}${ids.size === 1 && ids.has("rubber_tip") ? "_RubberPads" : ""}_${tag(m)}` }));
 }
 
-// ------------------------------------------------------------------ PreForm local API
+// ------------------------------------------------------------------ PreForm local API (v1)
 let BASE = null;
-/** Finds PreForm's local API. Resolves {base, version} or null. */
-export async function findPreform() {
-  for (const port of [1024, 1025]) {
+const PORTS = [1024, 1025];   // PreForm moves to the next port when one is taken (e.g. two PreForms running)
+/** Every PreForm running on this computer: [{base, version, port, v1}] (v1: its API has the /v1/ endpoints). */
+export async function findAllPreforms() {
+  const found = await Promise.all(PORTS.map(async (port) => {
     try {
-      const r = await fetch(`http://localhost:${port}/`, { signal: AbortSignal.timeout(1500) });
-      const j = await r.json();
-      if (j.version) { BASE = `http://localhost:${port}`; return { base: BASE, version: j.version, port }; }
-    } catch {}
-  }
-  BASE = null; return null;
+      const base = `http://localhost:${port}`;
+      const j = await (await fetch(`${base}/`, { signal: AbortSignal.timeout(1500) })).json();
+      if (!j.version) return null;
+      // has the /v1/ API: its scene list answers (older builds' /v1/ root doesn't always carry api_version)
+      let v1 = false; try { const r = await fetch(`${base}/v1/scene/list/`, { signal: AbortSignal.timeout(1500) }); v1 = r.ok && Array.isArray((await r.json()).scenes); } catch {}
+      return { base, version: j.version, port, v1 };
+    } catch { return null; }
+  }));
+  return found.filter(Boolean);
 }
-async function call(method, path, body) {
-  if (!BASE && !(await findPreform())) throw new Error("PreForm isn't running (no local API on port 1024 or 1025).");
-  const r = await fetch(BASE + path, { method, headers: body ? { "Content-Type": "application/json" } : {}, body: body ? JSON.stringify(body) : undefined });
+/** The PreForm to talk to: the first with the /v1/ API, else the first found. Resolves it or null. */
+export async function findPreform() {
+  const all = await findAllPreforms(), pf = all.find((p) => p.v1) || all[0] || null;
+  BASE = pf?.base || null;
+  return pf && { ...pf, others: all.filter((p) => p !== pf) };
+}
+async function v1(path, body, base = BASE) {
+  if (!base && !(base = (await findPreform())?.base)) throw new Error("PreForm isn't running (no local API on port 1024 or 1025).");
+  const r = await fetch(`${base}/v1/${path}/`, body === undefined ? {} :
+    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   const t = await r.text(); let j = {}; try { j = t ? JSON.parse(t) : {}; } catch {}
-  if (!r.ok) { const e = new Error(j.error?.message || j.message || `${method} ${path}: HTTP ${r.status}`); e.code = j.error?.code; throw e; }
+  if (!r.ok) { const e = new Error(j.error?.message || `/v1/${path}/: HTTP ${r.status}`); e.code = j.error?.code; throw e; }
   return j;
 }
-
-// ------------------------------------------------------------------ the folder
-const DB = "vortex-studio", STORE = "handles", PATH_KEY = "vortex-folder-path";
-export const canPickFolder = () => typeof window.showDirectoryPicker === "function";
-function idb(mode, fn) {
-  return new Promise((res, rej) => {
-    const o = indexedDB.open(DB, 1);
-    o.onupgradeneeded = () => o.result.createObjectStore(STORE);
-    o.onerror = () => rej(o.error);
-    o.onsuccess = () => { const tx = o.result.transaction(STORE, mode), q = fn(tx.objectStore(STORE)); tx.oncomplete = () => res(q?.result); tx.onerror = () => rej(tx.error); };
-  });
-}
-export async function savedFolder() {
-  let handle = null; try { handle = await idb("readonly", (s) => s.get("folder")); } catch {}
-  let path = ""; try { path = localStorage.getItem(PATH_KEY) || ""; } catch {}
-  return { handle, path };
-}
-export async function pickFolder() {
-  const handle = await window.showDirectoryPicker({ id: "vortex-studio", mode: "readwrite" });
-  await idb("readwrite", (s) => s.put(handle, "folder"));
-  return handle;
-}
-export function savePath(p) { try { localStorage.setItem(PATH_KEY, p); } catch {} }
-/** Cleans a typed or pasted folder path. Returns "" if it isn't an absolute path. */
-export function cleanPath(p) {
-  p = (p || "").trim().replace(/^["']|["']$/g, "").replace(/^file:\/\//, "");
-  try { p = decodeURI(p); } catch {}
-  p = p.replace(/[\\/]+$/, "");
-  return /^(\/|[A-Za-z]:[\\/])/.test(p) ? p : "";
-}
-async function writable(handle) {
-  const o = { mode: "readwrite" };
-  if ((await handle.queryPermission?.(o)) === "granted") return true;
-  return (await handle.requestPermission?.(o)) === "granted";
-}
-
-// ------------------------------------------------------------------ jobs
-/**
- * Sets up one PreForm scene per plate.
- * jobs: [{name, machine, material, layer, setting, sls, parts: [part names, repeated for copies]}]
- * files: {part: () => Promise<Uint8Array>} – the STL bytes for each part name
- * folder: {handle, path}; project: when set, save every open scene as one PreForm project
- * file <folder>/<subdir>/<project>.form at the end.
- * Resolves {plates: [{name, models, layers, height_mm, ml}], form?}.
- */
-export async function setupJobs({ jobs, files, folder, subdir, project }, log = () => {}) {
-  const pf = await findPreform();
-  if (!pf) throw new Error("PreForm isn't running. Start PreForm, then try again.");
-  log(`PreForm ${pf.version} on port ${pf.port}.`);
-  if (!folder.handle) throw new Error("Choose a folder first.");
-  if (!folder.path) throw new Error("Type the full path of the folder (PreForm needs it to find the files).");
-  if (!(await writable(folder.handle))) throw new Error("The browser wasn't allowed to write to the folder.");
-
-  // 1. write each distinct part once
-  const dir = await folder.handle.getDirectoryHandle(subdir, { create: true });
-  const dirPath = `${folder.path}/${subdir}`;
-  const names = [...new Set(jobs.flatMap((j) => j.parts))];
-  log(`Writing ${names.length} STL files to ${dirPath}…`);
-  for (const n of names) {
-    const fh = await dir.getFileHandle(`${n}.stl`, { create: true }), w = await fh.createWritable();
-    await w.write(await files[n]()); await w.close();
-  }
-
-  // 2. one scene per plate; split when a plate is full
-  const before = (await call("GET", "/scenes/").catch(() => ({ scenes: [] }))).scenes || [];
-  const results = [];
-  for (const job of jobs) {
-    let parts = job.parts, n = 1;
-    while (parts.length) {
-      const r = await plate({ ...job, name: n === 1 ? job.name : `${job.name}_plate${n}`, parts }, dirPath, log);
-      results.push(r.result); parts = r.overflow; n++;
-    }
-  }
-  const out = { plates: results };
-  if (project) {
-    const others = before.filter((sc) => sc.models?.length).length;
-    if (others) log(`Note: ${others} other scene${others > 1 ? "s were" : " was"} already open in PreForm. PreForm saves every open scene, so ${others > 1 ? "they are" : "it is"} in the project file too.`);
-    out.form = `${dirPath}/${project}.form`;
-    await call("POST", "/save-form-project/", { file: out.form });
-    log(`Saved the project: ${out.form}`);
+const getScene = (id) => v1("scene/get", { scene_id: id });
+// [{base, scene, id, name}] for every model in every open build of every PreForm with the /v1/ API
+async function allModels() {
+  const out = [];
+  for (const pf of (await findAllPreforms()).filter((p) => p.v1)) {
+    for (const s of (await v1("scene/list", undefined, pf.base)).scenes || [])
+      for (const m of (await v1("scene/get", { scene_id: s.id }, pf.base)).models || []) {
+        const b = m.bounding_box || {}, lo = b.min_corner || {}, hi = b.max_corner || {};
+        out.push({ base: pf.base, scene: s.id, id: m.id, name: m.name, x: ((lo.x ?? 0) + (hi.x ?? 0)) / 2, y: ((lo.y ?? 0) + (hi.y ?? 0)) / 2 });
+      }
   }
   return out;
 }
 
-async function plate(job, dirPath, log) {
-  log(`${job.name}: new scene, ${job.parts.length} parts…`);
-  const scene = await call("POST", "/scene/", { machine_type: job.machine, material_code: job.material,
-    layer_thickness_mm: job.layer, print_setting: job.setting || "DEFAULT" });
-  const S = `/scene/${scene.id}`, order = [];
-  for (const part of job.parts) {
-    let m;
-    try { m = await call("POST", `${S}/import-model/`, { file: `${dirPath}/${part}.stl`, name: part }); }
-    catch (e) {
-      if (!order.length) await call("DELETE", `${S}/`).catch(() => {});   // don't leave the empty scene we just made
-      if (/not found/i.test(e.message)) throw new Error(`PreForm can't find ${dirPath}/${part}.stl. Check that the folder path is the full path of the folder you chose.`);
-      throw e;
-    }
-    order.push({ part, id: m.id });
-    if (job.sls) continue;
-    const o = orientOf(part, job.machine);
-    if (!o) throw new Error(`No orientation known for ${part}`);
-    await call("POST", `${S}/models/${m.id}/`, { orientation: o });
+// ------------------------------------------------------------------ 1. pack and upload
+/**
+ * Packs every part of every job into one 3MF and uploads it. files: {part: () => Promise<Uint8Array>} (binary STL).
+ * Resolves {link (preform://…), url, name, size, parts}.
+ */
+export async function prepareKit(jobs, files, fileName, log = () => {}) {
+  const counts = new Map();
+  for (const j of jobs) for (const p of j.parts) counts.set(p, (counts.get(p) || 0) + 1);
+  const total = [...counts.values()].reduce((a, b) => a + b, 0);
+  log(`Packing ${total} part${total > 1 ? "s" : ""} into one 3MF…`);
+  const parts = [];
+  for (const [name, count] of counts) parts.push({ name, count, stl: await files[name]() });
+  const { blob, placed } = await make3mf(parts);
+  log(`Uploading ${(blob.size / 1e6).toFixed(1)} MB…`);
+  const r = await fetch(HANDOFF, { method: "POST", headers: { "X-File-Name": fileName }, body: blob });
+  if (!r.ok) throw new Error(`The upload failed: ${(await r.text()) || `HTTP ${r.status}`}`);
+  const { url } = await r.json();
+  return { url, link: "preform://open?file=" + encodeURIComponent(url), name: fileName, size: blob.size, parts: counts, placed };
+}
+
+// ------------------------------------------------------------------ 2. wait for PreForm to import it
+/** Ids of every model open in PreForm now; taken before the link is opened, so the kit's models stand out. */
+export async function knownModels() { return new Set((await allModels()).map((m) => m.id)); }
+
+/**
+ * Polls PreForm until the kit's models show up. PreForm may ask whether to keep a multi-part file's
+ * parts separate: if they arrive separately they're matched by name; if the kit arrives as one model,
+ * it is split into its bodies (/v1/scene/model/split-bodies) and each body is matched to the part placed
+ * nearest to it in the file (`placed`: [{part, x, y}]; splitting keeps X/Y, only Z snaps to the platform).
+ * Resolves [{base, scene, id, name, part}]; rejects after `timeout` ms or when cancelled (signal).
+ */
+export async function waitForKit(counts, known, { placed = [], timeout = 5 * 60e3, signal, log = () => {} } = {}) {
+  const names = [...counts.keys()].sort((a, b) => b.length - a.length);   // longest first: driver_flat_gear before driver_flat
+  const partOf = (n) => names.find((p) => n === p || n.startsWith(p + " ") || n.startsWith(p + "_") || n.startsWith(p + "(") || n.startsWith(p + "."));
+  const total = [...counts.values()].reduce((a, b) => a + b, 0), t0 = Date.now();
+  let seen = -1, lastSig = "", steady = 0;
+  while (Date.now() - t0 < timeout) {
+    if (signal?.aborted) throw new Error("Cancelled.");
+    const fresh = (await allModels()).filter((m) => !known.has(m.id));
+    const named = fresh.map((m) => ({ ...m, part: partOf(m.name || "") })).filter((m) => m.part);
+    if (named.length !== seen && named.length) { log(`  ${named.length} of ${total} parts are in PreForm…`); seen = named.length; }
+    if (named.length >= total) { BASE = named[0].base; return named; }   // set up in the PreForm that received the kit
+    // something arrived but fewer models than parts, and nothing has changed for a few seconds: it came in as one model
+    const sig = fresh.map((m) => m.id).sort().join();
+    steady = fresh.length && sig === lastSig ? steady + 1 : 0; lastSig = sig;
+    if (steady >= 3 && placed.length >= total) return splitKit(fresh, known, placed, log);
+    await new Promise((res) => setTimeout(res, 1500));
   }
+  const all = await findAllPreforms();
+  throw new Error("PreForm didn't receive the kit. Click Open in PreForm, allow your browser to open PreForm, then click Download in PreForm's Download File? dialog."
+    + (all.length > 1 ? ` Several PreForms are running (${all.map((p) => p.version).join(", ")}): the computer opens preform:// links in one of them, which needs to be 3.67 or later.` : ""));
+}
+
+// The kit arrived as one (or a few) combined models: split each into its bodies, then give every body
+// the part placed nearest to it. Positions are compared from the kit's lower-left corner, so it doesn't
+// matter where PreForm put the kit on the platform.
+async function splitKit(fresh, known, placed, log) {
+  log("  PreForm kept the parts together; splitting them…");
+  const base = fresh[0].base;
+  const byScene = new Map();
+  for (const m of fresh) byScene.set(m.scene, [...(byScene.get(m.scene) || []), m.id]);
+  for (const [scene, ids] of byScene) await v1("scene/model/split-bodies", { scene_id: scene, model_ids: ids }, base);
+  const scenes = new Set(fresh.map((m) => m.scene));
+  const bodies = (await allModels()).filter((m) => m.base === base && scenes.has(m.scene) && !known.has(m.id));
+  const corner = (pts) => [Math.min(...pts.map((p) => p.x)), Math.min(...pts.map((p) => p.y))];
+  const [bx, by] = corner(bodies), [px, py] = corner(placed);
+  const left = placed.map((p) => ({ ...p, rx: p.x - px, ry: p.y - py }));
+  const out = [];
+  for (const b of bodies) {
+    const rx = b.x - bx, ry = b.y - by;
+    let best = 0;
+    for (let i = 1; i < left.length; i++) if (Math.hypot(left[i].rx - rx, left[i].ry - ry) < Math.hypot(left[best].rx - rx, left[best].ry - ry)) best = i;
+    if (!left.length) break;
+    out.push({ ...b, part: left.splice(best, 1)[0].part });
+  }
+  // name each piece after its part (instead of "<kit> (Body N)"), before supports, so raft labels match
+  for (const m of out) { await v1("scene/model/update", { scene_id: m.scene, model_ids: [m.id], name: m.part }, base); m.name = m.part; }
+  if (out.length < placed.length) log(`  !! ${placed.length - out.length} part${placed.length - out.length > 1 ? "s" : ""} couldn't be found after splitting.`);
+  BASE = base;
+  return out;
+}
+
+// ------------------------------------------------------------------ 3. one build per material
+/**
+ * Moves the imported models into one new build per job and sets each up.
+ * Resolves {plates: [{name, models, layers, height_mm, ml}]}.
+ */
+export async function arrangeKit(jobs, models, log = () => {}) {
+  const pool = [...models], plates = [];
+  for (const job of jobs) {
+    const mine = [];
+    for (const part of job.parts) { const i = pool.findIndex((m) => m.part === part); if (i >= 0) mine.push(pool.splice(i, 1)[0]); }
+    if (!mine.length) continue;
+    let todo = mine, n = 1, scene = null;
+    while (todo.length) {
+      const name = n === 1 ? job.name : `${job.name}_plate${n}`;
+      const r = await plate(job, name, todo, log, scene);
+      plates.push(r.result); todo = r.overflow; scene = r.next; n++;
+    }
+  }
+  return { plates };
+}
+
+async function newBuild(job) {
+  const s = await v1("scene/create", { machine_type: job.machine, material_code: job.material,
+    layer_thickness_mm: job.layer, print_setting: job.setting || "DEFAULT" });
+  return s.id || s.scene_id;
+}
+async function moveTo(target, models) {   // models: [{scene, id}], possibly from several scenes
+  const by = new Map();
+  for (const m of models) { if (m.scene === target) continue; if (!by.has(m.scene)) by.set(m.scene, []); by.get(m.scene).push(m.id); }
+  for (const [scene, ids] of by) await v1("scene/model/send-to-scene", { scene_id: scene, target_scene_id: target, model_ids: ids });
+  for (const m of models) m.scene = target;
+}
+
+// One build: `scene` is a build made earlier for parts that didn't fit the previous one (else a new one).
+async function plate(job, name, models, log, scene = null) {
+  log(`${name}: ${scene ? "" : "new build, "}${models.length} part${models.length > 1 ? "s" : ""}…`);
+  const id = scene || await newBuild(job);
+  await moveTo(id, models);
   if (job.sls) {
     log("  packing (SLS, no supports)…");
-    await call("POST", `${S}/auto-pack/`, {}).catch(() => call("POST", `${S}/auto-layout/`, { models: "ALL", model_spacing_mm: 2.0 }));
+    await v1("scene/model/auto-pack", { scene_id: id });
   } else {
+    for (const m of models) {
+      const o = orientOf(m.part, job.machine);
+      if (o) await v1("scene/model/orient", { scene_id: id, model_ids: [m.id], orientation: o });
+    }
     log("  supports…");
-    const sculpted = order.filter((o) => o.part.startsWith("blade_") && !PARAMETRIC.has(o.part)).map((o) => o.id);
-    const rest = order.filter((o) => !sculpted.includes(o.id)).map((o) => o.id);
-    if (sculpted.length) await call("POST", `${S}/auto-support/`, { models: sculpted, internal_supports_enabled: false });
-    if (rest.length) await call("POST", `${S}/auto-support/`, { models: rest });
+    const sculpted = models.filter((m) => m.part.startsWith("blade_") && !PARAMETRIC.has(m.part)).map((m) => m.id);
+    const rest = models.filter((m) => !sculpted.includes(m.id)).map((m) => m.id);
+    // sculpted blades: no internal supports (none inside the launcher openings or hook pockets)
+    if (sculpted.length) await v1("scene/model/auto-support", { scene_id: id, model_ids: sculpted, settings: { internal_supports_enabled: false } });
+    if (rest.length) await v1("scene/model/auto-support", { scene_id: id, model_ids: rest });
   }
-  const overflow = [];
+  // lay out; when the build is full, move the last part into the next build (made once) and try again
+  const overflow = [], kept = [...models];
+  let next = null;
   while (!job.sls) {
-    try { await call("POST", `${S}/auto-layout/`, { models: "ALL", model_spacing_mm: 2.0 }); break; }
+    try { await v1("scene/model/auto-layout", { scene_id: id, model_spacing_mm: 2.0 }); break; }
     catch (e) {
-      if (!/unable to fit/i.test(e.message) || order.length < 2) throw e;
-      const last = order.pop(); overflow.unshift(last.part);
-      await call("DELETE", `${S}/models/${last.id}/`);
+      if (kept.length < 2) throw e;
+      if (!next) { log("  doesn't fit one build; moving parts to the next…"); next = await newBuild(job); }
+      const m = kept.pop(); overflow.unshift(m); await moveTo(next, [m]);
     }
   }
-  if (overflow.length) log(`  doesn't fit one plate; moving to the next: ${overflow.join(", ")}`);
-  const s = await call("GET", `${S}/`);
-  const out = s.models.filter((m) => !m.in_bounds).map((m) => m.name);
-  const nosup = job.sls ? [] : s.models.filter((m) => !m.has_supports).map((m) => m.name);
+  const s = await getScene(id);
+  const out = (s.models || []).filter((m) => m.in_bounds === false).map((m) => m.name);
+  const nosup = job.sls ? [] : (s.models || []).filter((m) => m.has_supports === false).map((m) => m.name);
   if (out.length || nosup.length) log(`  !! check in PreForm: out of bounds ${out.join(", ") || "none"}; unsupported ${nosup.join(", ") || "none"}`);
-  const zmax = Math.max(...s.models.map((m) => m.bounding_box.max_corner.z));
-  const name = overflow.length && !/_plate\d+$/.test(job.name) ? `${job.name}_plate1` : job.name;
-  const result = { name, models: s.models.length, layers: s.layer_count, height_mm: Math.round(zmax * 10) / 10,
+  const zmax = Math.max(0, ...(s.models || []).map((m) => m.bounding_box?.max_corner?.z || 0));
+  const result = { name, models: (s.models || []).length, layers: s.layer_count, height_mm: Math.round(zmax * 10) / 10,
     ml: Math.round((s.material_usage?.volume_ml || 0) * 10) / 10 };
-  log(`  ${result.name}: ${result.models} parts, ${result.height_mm} mm tall (${result.layers} layers)${result.ml ? `, ${result.ml} ml` : ""}.`);
-  return { result, overflow };
+  log(`  ${result.name}: ${result.models} part${result.models === 1 ? "" : "s"}, ${result.height_mm} mm tall (${result.layers} layers)${result.ml ? `, ${result.ml} ml` : ""}.`);
+  return { result, overflow, next };
 }

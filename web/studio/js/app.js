@@ -527,53 +527,56 @@ $("#generate").onclick = async () => {
 keyState();
 
 // ------------------------------------------------------------------ PreForm
-const folder = { handle: null, path: "" };
+// Set up in PreForm: pack the kit into one 3MF and upload it (an hour, random address), then the user clicks
+// Open in PreForm (a preform://open link: browsers only open apps from a click) and confirms PreForm's
+// Download File? dialog; the page waits for the parts through PreForm's local API and sets up the builds.
 async function checkPreform() {
   const pf = await preform.findPreform(), p = $("#pfstate");
-  $("#pfstateText").textContent = pf ? "Connected to PreForm"
-    : "PreForm isn't running. Start it to set up print jobs from here.";
-  p.classList.toggle("on", !!pf); p.classList.toggle("off", !pf);
+  $("#pfstateText").textContent = !pf ? "PreForm isn't running. Start it to set up print jobs from here."
+    : pf.v1 ? "Connected to PreForm" : `PreForm ${pf.version} is too old for this: update to 3.67 or later.`;
+  p.classList.toggle("on", !!pf?.v1); p.classList.toggle("off", !pf?.v1);
   p.title = pf ? `PreForm ${pf.version}, local API on port ${pf.port}` : "";
   return pf;
 }
-async function setupPreform() {
-  checkPreform(); setInterval(() => { if (!document.hidden) checkPreform(); }, 15000);
-  if (!preform.canPickFolder()) { $("#pfNoPicker").hidden = false; for (const id of ["#pickdir", "#dirpath", "#openpf"]) $(id).disabled = true; return; }
-  Object.assign(folder, await preform.savedFolder());
-  $("#dirname").textContent = folder.handle ? `Folder: ${folder.handle.name}` : "No folder yet";
-  $("#dirpath").value = folder.path;
-}
-$("#pickdir").onclick = async () => {
-  try {
-    folder.handle = await preform.pickFolder(); $("#dirname").textContent = `Folder: ${folder.handle.name}`;
-    if (!folder.path || !folder.path.endsWith("/" + folder.handle.name)) { $("#dirpath").value = ""; $("#dirpath").focus(); }
-  } catch (e) { if (e.name !== "AbortError") $("#dirname").textContent = "Couldn't use that folder: " + e.message; }
-};
-$("#dirpath").onchange = () => {
-  const p = preform.cleanPath($("#dirpath").value); folder.path = p; preform.savePath(p);
-  if ($("#dirpath").value.trim() && !p) $("#dirname").textContent = "That isn't a full path (it should start with /).";
-  else if (p) $("#dirpath").value = p;
-};
+function setupPreform() { checkPreform(); setInterval(() => { if (!document.hidden) checkPreform(); }, 15000); }
+let pfRun = null;   // the kit waiting for its Open in PreForm click: {jobs, kit, known, abort}
 $("#openpf").onclick = async () => {
-  const log = $("#pflog"); log.hidden = false; log.textContent = "";
+  const log = $("#pflog"), link = $("#pflink"); log.hidden = false; log.textContent = "";
   const add = (m) => { log.textContent += m + "\n"; log.scrollTop = log.scrollHeight; };
   if (!state.blade) { add("Add a blade first (step 1)."); return; }
-  $("#dirpath").onchange();
-  if (folder.handle && folder.path && !folder.path.endsWith("/" + folder.handle.name)) add(`Note: the path doesn't end in "${folder.handle.name}", the folder you chose. Check it if PreForm can't find the files.`);
+  pfRun?.abort.abort(); pfRun = null; link.hidden = true;
   $("#openpf").disabled = true;
   try {
+    const pf = await checkPreform();
+    if (!pf) throw new Error("PreForm isn't running. Start PreForm on this computer, then try again.");
+    if (!pf.v1) throw new Error(`PreForm ${pf.version} is too old: update to PreForm 3.67 or later.`);
     const slug = state.blade.id.replace(/[^a-z0-9]+/gi, "_").toLowerCase() || "blade", bladePart = `blade_${slug}`;
     const jobs = preform.jobsFor(rows(), printConfig(state.kit), slug, bladePart);
     const files = {};
     for (const n of new Set(jobs.flatMap((j) => j.parts))) files[n] = n === bladePart ? async () => state.blade.bytes : () => fetchMesh(`assets/parts/${n}.stl`);
-    const res = await preform.setupJobs({ jobs, files, folder, subdir: slug, project: $("#saveform").checked ? `VORTEX_${slug}` : null }, add);
-    const n = res.plates.length;
-    add(`Done: ${n} build${n > 1 ? "s" : ""}, each in its own scene in PreForm.${res.form ? ` The project file has all of them.` : ""}`);
-    const other = rows().filter((r) => r.job === "other");
-    if (other.length) add(`Not included: ${other.map((r) => `${r.qty} × ${r.label}`).join(", ")} (needs a resin printer).`);
-    checkPreform();
+    const kit = await preform.prepareKit(jobs, files, `vortex_${slug}.3mf`, add);
+    pfRun = { jobs, kit, known: await preform.knownModels(), abort: new AbortController() };
+    Object.assign(link, { href: kit.link, hidden: false });
+    add(`Ready. Click Open in PreForm: your browser asks to open PreForm, then PreForm asks to download ${kit.name} from ${new URL(kit.url).host}. Click Download. If PreForm asks whether to keep the parts separate, either answer works.`);
+    link.focus();
   } catch (e) { add("Stopped: " + e.message); } finally { $("#openpf").disabled = false; }
 };
+$("#pflink").addEventListener("click", async () => {   // the browser follows the preform:// link; meanwhile, watch PreForm
+  const run = pfRun; if (!run || run.started) return;
+  run.started = true;
+  const log = $("#pflog"), add = (m) => { log.textContent += m + "\n"; log.scrollTop = log.scrollHeight; };
+  add("Waiting for PreForm…");
+  try {
+    const models = await preform.waitForKit(run.kit.parts, run.known, { placed: run.kit.placed, signal: run.abort.signal, log: add });
+    $("#pflink").hidden = true;
+    const res = await preform.arrangeKit(run.jobs, models, add);
+    const n = res.plates.length;
+    add(`Done: ${n} build${n > 1 ? "s" : ""} in PreForm, each in its own tab. Save or print them from PreForm.`);
+    const other = rows().filter((r) => r.job === "other");
+    if (other.length) add(`Not included: ${other.map((r) => `${r.qty} × ${r.label}`).join(", ")} (needs a resin printer).`);
+    if (pfRun === run) pfRun = null;
+  } catch (e) { add("Stopped: " + e.message); run.started = false; }
+});
 
 // ------------------------------------------------------------------ boot
 renderKit();
@@ -583,7 +586,7 @@ loadPreset(PRESETS[0], { navigate: false });   // the first finished blade is se
 window.addEventListener("hashchange", () => { const s = fromHash(); if (s && $(`#step-${s}`).hidden) go(s); });
 fetch("assets/materials.json").then((r) => r.json()).then((c) => { setCatalog(c); if (!$("#step-print").hidden) renderPrint(); }).catch(() => {});
 (async () => { try { state.downloads = window.claude?.use ? await window.claude.use("downloads") : null; } catch { state.downloads = null; } })();
-setupPreform().catch(() => {});
+setupPreform();
 
 // Look switch in the header: Studio (theme-studio.css on) or Kit Box (off). Remembered in this browser.
 for (const r of document.querySelectorAll('input[name="theme"]')) {
