@@ -261,7 +261,7 @@ header.top .titles{display:flex;flex-direction:column;align-items:flex-start;gap
 .themesel input:checked+span{background:var(--red-ink);color:#fff}
 .themesel label:hover input:not(:checked)+span{background:var(--red-soft)}
 .themesel input:focus-visible+span{outline:2px solid var(--blue);outline-offset:1px}
-@media(max-width:1150px){header.top{padding-top:56px}.themesel{top:10px;right:10px}}   /* narrower: the switch sits above the title, not beside it */
+@media(max-width:1150px){header.top:has(.themesel:not([hidden])){padding-top:56px}.themesel{top:10px;right:10px}}   /* narrower: the switch sits above the title, not beside it */
 @media(max-width:600px){.logo{width:72px;height:72px}header.top .titles{align-items:center;text-align:center}.tagline{font-size:14px;margin:0}}
 nav.steps{border-bottom:2px dashed #2b211866;gap:8px}
 nav.steps button{border:0;background:#e9dcc2;box-shadow:0 1px 1px #2b211833;border-radius:6px 6px 0 0;font-size:18px;color:#6b5a45}
@@ -340,8 +340,9 @@ dialog.confirm .actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap
 @media(max-width:700px){.card.source{grid-template-columns:minmax(0,1fr)}.srcprev{width:min(100%,320px);height:auto;aspect-ratio:1}.prevwrap{width:min(100%,320px)}}
 </style>
 <link rel="stylesheet" href="theme-studio.css" id="themeCss">
-<script>/* look: Studio (default) or Kit Box, from ?theme=studio|kitbox or the last choice; Kit Box = this sheet off */
-(function(){var m=/[?&]theme=(\w+)/.exec(location.search),t=m&&m[1];if(t==="f27")t="studio";try{if(t)localStorage.setItem("vortex-theme",t);else t=localStorage.getItem("vortex-theme")}catch(e){}if(t!=="kitbox")t="studio";document.documentElement.dataset.theme=t;document.getElementById("themeCss").disabled=t==="kitbox"})()</script>
+<script>/* look: Studio (default) or Kit Box, from ?theme=studio|kitbox; Kit Box = this sheet off.
+   While the switch is hidden, the last choice isn't read back (nobody is left in Kit Box without a way out). */
+(function(){var m=/[?&]theme=(\w+)/.exec(location.search),t=m&&m[1];if(t==="f27")t="studio";if(t!=="kitbox")t="studio";document.documentElement.dataset.theme=t;document.getElementById("themeCss").disabled=t==="kitbox"})()</script>
 </head>
 <body>
 <div class="wrap">
@@ -355,7 +356,7 @@ dialog.confirm .actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap
       <circle class="logo-hub" r="9.5"/>
       <circle class="logo-bg" r="3.5"/>
     </svg>
-    <fieldset class="themesel"><legend class="vh">Look</legend>
+    <fieldset class="themesel" hidden><!-- hidden for now; ?theme=kitbox still works --><legend class="vh">Look</legend>
       <label><input type="radio" name="theme" value="studio" class="vh"><span>Studio</span></label>
       <label><input type="radio" name="theme" value="kitbox" class="vh"><span>Kit Box</span></label>
     </fieldset>
