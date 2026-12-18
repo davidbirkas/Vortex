@@ -452,12 +452,30 @@ function renderBuild() {
 }
 
 // ------------------------------------------------------------------ Meshy
-const keyState = () => { $("#keystate").textContent = meshy.getKey() ? "A key is saved in this browser." : "No key saved yet."; };
-$("#savekey").onclick = () => {
-  const k = $("#mkey").value.trim(); if (!k) return;
-  try { meshy.setKey(k); $("#mkey").value = ""; keyState(); } catch (e) { $("#keystate").textContent = "Couldn't save the key: " + e.message; }
+// The key box shows the state: a saved key is a locked field with only its last 4 characters
+// (the key itself is never put back on the page), Save off, Forget on; no key: an editable field,
+// Save on once something is typed, Forget off.
+const keyState = () => {
+  const k = meshy.getKey(), inp = $("#mkey");
+  if (k) {
+    Object.assign(inp, { type: "text", value: "••••••••" + k.slice(-4), disabled: true });
+    inp.setAttribute("aria-label", `Meshy API key, saved, ending in ${k.slice(-4)}`);
+    $("#keystate").textContent = `Key saved in this browser (ending in ${k.slice(-4)}).`;
+  } else {
+    if (inp.disabled) Object.assign(inp, { type: "password", value: "", disabled: false });
+    inp.removeAttribute("aria-label");
+    $("#keystate").textContent = "No key saved yet.";
+  }
+  $("#savekey").disabled = !!k || !inp.value.trim();
+  $("#forgetkey").disabled = !k;
 };
-$("#forgetkey").onclick = () => { meshy.forgetKey(); keyState(); };
+$("#mkey").addEventListener("input", keyState);
+$("#mkey").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#savekey").click(); });
+$("#savekey").onclick = () => {
+  const k = $("#mkey").value.trim(); if (!k || meshy.getKey()) return;
+  try { meshy.setKey(k); keyState(); } catch (e) { $("#keystate").textContent = "Couldn't save the key: " + e.message; }
+};
+$("#forgetkey").onclick = () => { meshy.forgetKey(); keyState(); $("#mkey").focus(); };
 // Progress over the Meshy preview tile: the ring fills to f (0-1), the % in the middle, the stage below.
 function genProgress(f, what) { ringProgress($("#mgen"), f, what); }
 // A progress ring (Meshy tile or 3D view): f 0-1 fills it, null hides it.

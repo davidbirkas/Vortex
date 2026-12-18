@@ -173,3 +173,6 @@ dialog.confirm p{color:var(--muted)}
 .sw input:focus-visible+.track{outline:2px solid var(--blue)}
 dl.summary div{font-size:13px}
 .viewer .gen{background:#f7f8fad9}
+
+/* a saved Meshy key: a locked grey field showing only its last 4 characters */
+#mkey:disabled{background:#f4f6f9;color:var(--muted);border-color:var(--line);-webkit-text-fill-color:var(--muted)}

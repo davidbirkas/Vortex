@@ -324,6 +324,7 @@ dialog.confirm .actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap
 /* Meshy: text and image inputs share one cell, so switching never changes the row's height */
 #prompt{min-height:123px}   /* text only (no image option): the box takes the height the From text / From an image row had */
 .keyrow{flex-wrap:nowrap;gap:8px}.keyrow input{flex:1}
+#mkey:disabled{background:var(--panel2);color:var(--muted);cursor:not-allowed;font-family:var(--mono);letter-spacing:.06em;opacity:1}   /* a saved key: locked, dots + last 4 */
 .group{display:grid;gap:12px}   /* a title above its card, as in the Build step */
 .presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px}
 .presets button{text-align:left;display:grid;gap:0;padding:6px;background:#fffdf7;font-family:var(--display);font-weight:400;font-size:15px}
