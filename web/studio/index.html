@@ -213,6 +213,8 @@ td.num{font-family:var(--display);font-size:15px}
 table.list{table-layout:fixed;min-width:560px}
 table.list col.qty{width:64px}table.list col.name{width:40%}table.list col.mass{width:110px}
 .actions{display:flex;flex-wrap:wrap;gap:12px}
+.card>.scroll+.actions{margin-top:12px}   /* the download buttons under the parts table */
+#dlstate:empty{display:none}   /* no empty row (and gap) under them */
 .log{font-family:var(--mono);font-size:12.5px;white-space:pre-wrap;background:var(--panel2);border:2px solid var(--edge);border-radius:var(--r);padding:10px 12px;max-height:220px;overflow:auto}
 .guide{display:grid;gap:18px}
 .gstep{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:18px;background:var(--panel);border:var(--b);border-radius:var(--r);box-shadow:var(--pop);padding:14px}
